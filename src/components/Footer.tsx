@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Briefcase, ShieldCheck, Send, ExternalLink, Heart } from "lucide-react";
+import { Briefcase, ShieldCheck, Send, ExternalLink } from "lucide-react";
 
 export default function Footer() {
   const centralBoards = [
@@ -23,7 +23,7 @@ export default function Footer() {
   ];
 
   return (
-    <footer className="bg-slate-900 text-slate-400 text-xs border-t border-slate-800 mt-16">
+    <footer className="bg-slate-900 dark:bg-slate-950 text-slate-400 text-xs border-t border-slate-800 mt-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-12">
           {/* Brand Col */}
@@ -38,7 +38,7 @@ export default function Footer() {
             </Link>
 
             <p className="text-slate-400 text-xs leading-relaxed">
-              India&apos;s next-generation government recruitment discovery platform. Combining real-time Telegram channel monitoring with 100% official gazette verification.
+              India&apos;s next-generation government recruitment discovery platform. Combining automated real-time alert tracking with 100% official gazette verification.
             </p>
 
             <div className="pt-2">

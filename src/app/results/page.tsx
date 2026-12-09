@@ -1,7 +1,6 @@
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import Link from "next/link";
-import { Award, FileText, ExternalLink, ShieldCheck, Building2, CheckCircle2 } from "lucide-react";
+import { Award, ExternalLink, Building2 } from "lucide-react";
 
 export const metadata = {
   title: "Recruitment Results & Answer Keys — Bharat Job Alert",
@@ -53,19 +52,19 @@ const RESULTS_DATA = [
 
 export default function ResultsPage() {
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col font-sans">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col font-sans transition-colors">
       <Navbar />
 
-      <div className="bg-white border-b border-slate-200 py-10 px-4 sm:px-6 lg:px-8">
+      <div className="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 py-10 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-600 mb-2">
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 mb-2">
             <Award className="w-4 h-4" />
             <span>Official Examination Outcomes</span>
           </div>
-          <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">
+          <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
             Government Exam Results & Official Answer Keys
           </h1>
-          <p className="mt-2 text-sm text-slate-600 max-w-2xl">
+          <p className="mt-2 text-sm text-slate-600 dark:text-slate-400 max-w-2xl">
             Verified scorecards, cut-off marks, candidate selection lists, and provisional/final answer key PDFs.
           </p>
         </div>
@@ -76,30 +75,30 @@ export default function ResultsPage() {
           {RESULTS_DATA.map((item) => (
             <div
               key={item.id}
-              className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs hover:shadow-md transition flex flex-col justify-between"
+              className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs hover:shadow-md transition flex flex-col justify-between"
             >
               <div>
-                <div className="flex items-center justify-between mb-3">
-                  <span className="text-xs font-semibold text-slate-500 flex items-center gap-1">
-                    <Building2 className="w-3.5 h-3.5" />
-                    {item.organization}
+                <div className="flex items-center justify-between mb-3 gap-2">
+                  <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1 truncate">
+                    <Building2 className="w-3.5 h-3.5 shrink-0" />
+                    <span className="truncate">{item.organization}</span>
                   </span>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 shrink-0">
                     {item.type}
                   </span>
                 </div>
 
-                <h3 className="font-bold text-slate-900 text-sm leading-snug line-clamp-2">
+                <h3 className="font-bold text-slate-900 dark:text-white text-sm leading-snug line-clamp-2">
                   {item.title}
                 </h3>
 
-                <div className="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500 flex justify-between">
+                <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400 flex justify-between">
                   <span>Declared:</span>
-                  <strong className="text-slate-800">{item.declaredDate}</strong>
+                  <strong className="text-slate-800 dark:text-slate-200">{item.declaredDate}</strong>
                 </div>
               </div>
 
-              <div className="mt-5 pt-3 border-t border-slate-100">
+              <div className="mt-5 pt-3 border-t border-slate-100 dark:border-slate-800">
                 <a
                   href={item.pdfUrl}
                   target="_blank"

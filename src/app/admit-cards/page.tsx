@@ -1,7 +1,6 @@
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import Link from "next/link";
-import { FileCheck2, Calendar, ExternalLink, ShieldCheck, Search, Building2 } from "lucide-react";
+import { FileCheck2, ExternalLink, Building2 } from "lucide-react";
 
 export const metadata = {
   title: "Admit Cards & Hall Tickets — Bharat Job Alert",
@@ -9,6 +8,15 @@ export const metadata = {
 };
 
 const ADMIT_CARDS = [
+  {
+    id: "upsc-epfo-apfc-admit-card",
+    title: "UPSC EPFO APFC 2026 Exam Date & Admit Card Notice (20 Dec 2026)",
+    organization: "Union Public Service Commission (UPSC)",
+    examDate: "20 December 2026 (11:30 AM - 1:30 PM)",
+    status: "COMING_SOON",
+    directUrl: "https://upsc.gov.in/",
+    zones: "All UPSC Examination Centers",
+  },
   {
     id: "ssc-cgl-tier-1-admit-card",
     title: "SSC CGL 2026 Tier-I Computer Based Test (CBT) Admit Card",
@@ -58,19 +66,19 @@ const ADMIT_CARDS = [
 
 export default function AdmitCardsPage() {
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col font-sans">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col font-sans transition-colors">
       <Navbar />
 
-      <div className="bg-white border-b border-slate-200 py-10 px-4 sm:px-6 lg:px-8">
+      <div className="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 py-10 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-blue-600 mb-2">
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400 mb-2">
             <FileCheck2 className="w-4 h-4" />
             <span>Official Examination Passes</span>
           </div>
-          <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">
+          <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
             Government Exam Admit Cards & Hall Tickets
           </h1>
-          <p className="mt-2 text-sm text-slate-600 max-w-2xl">
+          <p className="mt-2 text-sm text-slate-600 dark:text-slate-400 max-w-2xl">
             Direct authenticated login links to download your official exam hall tickets, check exam center city slips, and view reporting timing.
           </p>
         </div>
@@ -81,42 +89,42 @@ export default function AdmitCardsPage() {
           {ADMIT_CARDS.map((card) => (
             <div
               key={card.id}
-              className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs hover:shadow-md transition flex flex-col justify-between"
+              className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs hover:shadow-md transition flex flex-col justify-between"
             >
               <div>
-                <div className="flex items-center justify-between mb-3">
-                  <span className="text-xs font-semibold text-slate-500 flex items-center gap-1">
-                    <Building2 className="w-3.5 h-3.5" />
-                    {card.organization}
+                <div className="flex items-center justify-between mb-3 gap-2">
+                  <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1 truncate">
+                    <Building2 className="w-3.5 h-3.5 shrink-0" />
+                    <span className="truncate">{card.organization}</span>
                   </span>
                   <span
-                    className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                    className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
                       card.status === "RELEASED"
-                        ? "bg-emerald-100 text-emerald-800 border border-emerald-200"
-                        : "bg-amber-100 text-amber-800 border border-amber-200"
+                        ? "bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30"
+                        : "bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30"
                     }`}
                   >
                     {card.status === "RELEASED" ? "Available Now" : "Announced Soon"}
                   </span>
                 </div>
 
-                <h3 className="font-bold text-slate-900 text-sm leading-snug line-clamp-2">
+                <h3 className="font-bold text-slate-900 dark:text-white text-sm leading-snug line-clamp-2">
                   {card.title}
                 </h3>
 
-                <div className="mt-4 pt-3 border-t border-slate-100 space-y-1.5 text-xs text-slate-600">
-                  <div className="flex items-center justify-between">
-                    <span className="text-slate-400">Exam Date:</span>
-                    <strong className="text-slate-800">{card.examDate}</strong>
+                <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-1.5 text-xs text-slate-600 dark:text-slate-400">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-slate-400 dark:text-slate-500">Exam Date:</span>
+                    <strong className="text-slate-800 dark:text-slate-200 text-right">{card.examDate}</strong>
                   </div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-slate-400">Coverage:</span>
-                    <span className="text-slate-700">{card.zones}</span>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-slate-400 dark:text-slate-500">Coverage:</span>
+                    <span className="text-slate-700 dark:text-slate-300 text-right">{card.zones}</span>
                   </div>
                 </div>
               </div>
 
-              <div className="mt-5 pt-3 border-t border-slate-100">
+              <div className="mt-5 pt-3 border-t border-slate-100 dark:border-slate-800">
                 <a
                   href={card.directUrl}
                   target="_blank"
