@@ -1,9 +1,9 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { 
-  Briefcase, 
+import {
   Search, 
   Send, 
   ShieldCheck, 
@@ -81,9 +81,7 @@ export default function Navbar() {
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
           <Link href="/" className="flex items-center gap-3 group">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-500 via-orange-600 to-emerald-600 flex items-center justify-center text-white shadow-md shadow-orange-500/20 group-hover:scale-105 transition-transform">
-              <Briefcase className="w-5 h-5" />
-            </div>
+            <Image src="/logo.png" alt="Bharat Job Alert" width={40} height={40} className="w-10 h-10 rounded-xl shadow-md shadow-orange-500/15 group-hover:scale-105 transition-transform" priority />
             <div>
               <div className="flex items-center gap-1.5">
                 <span className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
