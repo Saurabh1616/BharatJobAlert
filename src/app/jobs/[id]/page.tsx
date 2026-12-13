@@ -11,15 +11,12 @@ import {
   Calendar,
   IndianRupee,
   Users,
-  GraduationCap,
   MapPin,
   FileDown,
   ExternalLink,
   ChevronLeft,
-  CheckCircle2,
   AlertCircle,
-  Send,
-  FileText
+  Send
 } from "lucide-react";
 
 interface JobPageProps {
@@ -33,13 +30,13 @@ export async function generateStaticParams() {
 
 function JobDetailSkeleton() {
   return (
-    <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full flex-1 animate-pulse">
-      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-8 mb-8 space-y-4">
-        <div className="h-6 w-48 bg-slate-200 dark:bg-slate-800 rounded-full" />
-        <div className="h-8 w-3/4 bg-slate-200 dark:bg-slate-800 rounded-lg" />
+    <main className="max-w-6xl mx-auto px-4 sm:px-6 py-8 w-full flex-1 animate-pulse">
+      <div className="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-800 p-8 mb-8 space-y-4">
+        <div className="h-6 w-48 bg-zinc-200 dark:bg-zinc-800 rounded-full" />
+        <div className="h-8 w-3/4 bg-zinc-200 dark:bg-zinc-800 rounded-lg" />
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pt-6">
           {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="h-20 bg-slate-100 dark:bg-slate-800 rounded-xl" />
+            <div key={i} className="h-20 bg-zinc-100 dark:bg-zinc-800 rounded-xl" />
           ))}
         </div>
       </div>
@@ -60,35 +57,35 @@ async function JobDetailContent({ params }: JobPageProps) {
   return (
     <>
       {/* Breadcrumb Bar */}
-      <div className="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 py-3 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
+      <div className="bg-white dark:bg-zinc-900 border-b border-zinc-200 dark:border-zinc-800 py-3 px-4 sm:px-6">
+        <div className="max-w-6xl mx-auto flex items-center justify-between">
           <Link
             href="/"
-            className="flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-orange-600 dark:hover:text-orange-400 transition"
+            className="flex items-center gap-1.5 text-xs font-semibold text-zinc-600 dark:text-zinc-300 hover:text-orange-600 dark:hover:text-orange-400 transition"
           >
             <ChevronLeft className="w-4 h-4" />
             Back to All Vacancies
           </Link>
 
-          <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+          <div className="flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
             <span>{job.category}</span>
             <span>/</span>
-            <span className="text-slate-900 dark:text-white font-medium truncate max-w-xs">
+            <span className="text-zinc-900 dark:text-white font-medium truncate max-w-xs">
               {job.short_title}
             </span>
           </div>
         </div>
       </div>
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full flex-1">
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-8 w-full flex-1">
         {/* Top Header Card */}
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-xs mb-8">
+        <div className="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-800 p-6 sm:p-8 mb-8">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div className="space-y-3">
               <div className="flex items-center gap-2 flex-wrap">
                 {isVerified ? (
                   <span className="inline-flex items-center gap-1 bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 text-xs font-bold px-3 py-1 rounded-full">
-                    <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                    <ShieldCheck className="w-4 h-4 text-zinc-400" />
                     Officially Verified
                   </span>
                 ) : (
@@ -98,7 +95,7 @@ async function JobDetailContent({ params }: JobPageProps) {
                   </span>
                 )}
 
-                <span className="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-semibold px-2.5 py-1 rounded-full">
+                <span className="bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 text-xs font-semibold px-2.5 py-1 rounded-full">
                   {job.category}
                 </span>
 
@@ -107,21 +104,21 @@ async function JobDetailContent({ params }: JobPageProps) {
                 </span>
               </div>
 
-              <div className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400 font-semibold">
-                <Building2 className="w-4 h-4 text-slate-400" />
+              <div className="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400 font-semibold">
+                <Building2 className="w-4 h-4 text-zinc-400" />
                 <span>{job.organization}</span>
               </div>
 
-              <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-snug">
+              <h1 className="text-2xl sm:text-3xl font-semibold text-zinc-900 dark:text-white tracking-tight leading-snug">
                 {job.title}
               </h1>
             </div>
 
             {/* Direct Official Apply CTA box */}
-            <div className="flex flex-col sm:flex-row lg:flex-col gap-3 shrink-0 lg:w-72 bg-slate-50 dark:bg-slate-800/70 p-4 rounded-xl border border-slate-200 dark:border-slate-700">
-              <div className="text-xs text-slate-500 dark:text-slate-400">
+            <div className="flex flex-col sm:flex-row lg:flex-col gap-3 shrink-0 lg:w-72 bg-zinc-50 dark:bg-zinc-800/70 p-4 rounded-xl border border-zinc-200 dark:border-zinc-700">
+              <div className="text-xs text-zinc-500 dark:text-zinc-400">
                 <span className="block font-medium">Application Mode</span>
-                <span className="font-bold text-slate-900 dark:text-white text-sm">{job.application_mode}</span>
+                <span className="font-bold text-zinc-900 dark:text-white text-sm">{job.application_mode}</span>
               </div>
 
               {job.official_apply_url ? (
@@ -129,7 +126,7 @@ async function JobDetailContent({ params }: JobPageProps) {
                   href={job.official_apply_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center justify-center gap-2 text-sm font-bold bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700 text-white py-3 px-4 rounded-xl shadow-xs transition"
+                  className="flex items-center justify-center gap-2 text-sm font-bold bg-orange-600 hover:bg-orange-700 text-white h-11 px-4 rounded-md transition-colors"
                 >
                   <span>Apply on Official Portal</span>
                   <ExternalLink className="w-4 h-4" />
@@ -137,7 +134,7 @@ async function JobDetailContent({ params }: JobPageProps) {
               ) : (
                 <button
                   disabled
-                  className="flex items-center justify-center gap-2 text-xs font-semibold bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-400 py-3 px-4 rounded-xl"
+                  className="flex items-center justify-center gap-2 text-xs font-semibold bg-zinc-200 dark:bg-zinc-700 text-zinc-500 dark:text-zinc-400 py-3 px-4 rounded-xl"
                 >
                   Refer Notification Below
                 </button>
@@ -148,7 +145,7 @@ async function JobDetailContent({ params }: JobPageProps) {
                   href={job.official_notification_pdf}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center justify-center gap-2 text-xs font-semibold bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-700 py-2.5 px-4 rounded-xl transition"
+                  className="flex items-center justify-center gap-2 text-sm font-medium bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border border-zinc-300 dark:border-zinc-700 h-10 px-4 rounded-md transition-colors"
                 >
                   <FileDown className="w-4 h-4 text-rose-600 dark:text-rose-400" />
                   <span>Official Notification PDF</span>
@@ -158,43 +155,43 @@ async function JobDetailContent({ params }: JobPageProps) {
           </div>
 
           {/* Quick Metrics Cards */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-8 pt-6 border-t border-slate-100 dark:border-slate-800">
-            <div className="bg-slate-50 dark:bg-slate-800/60 p-4 rounded-xl border border-slate-200/80 dark:border-slate-700">
-              <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400 text-xs font-medium mb-1">
-                <Users className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-8 pt-6 border-t border-zinc-100 dark:border-zinc-800">
+            <div className="text-[15px] text-zinc-800 dark:text-zinc-200 leading-relaxed">
+              <div className="flex items-center gap-2 text-zinc-500 dark:text-zinc-400 text-xs font-medium mb-1">
+                <Users className="w-4 h-4 text-zinc-400" />
                 <span>Total Vacancies</span>
               </div>
-              <span className="text-xl font-extrabold text-slate-900 dark:text-white">
+              <span className="text-xl font-semibold text-zinc-900 dark:text-white">
                 {job.total_vacancies > 0 ? job.total_vacancies.toLocaleString() : "Check Notice"}
               </span>
             </div>
 
-            <div className="bg-slate-50 dark:bg-slate-800/60 p-4 rounded-xl border border-slate-200/80 dark:border-slate-700">
-              <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400 text-xs font-medium mb-1">
-                <IndianRupee className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+            <div className="text-[15px] text-zinc-800 dark:text-zinc-200 leading-relaxed">
+              <div className="flex items-center gap-2 text-zinc-500 dark:text-zinc-400 text-xs font-medium mb-1">
+                <IndianRupee className="w-4 h-4 text-zinc-400" />
                 <span>Salary / Pay Scale</span>
               </div>
-              <span className="text-sm font-bold text-slate-900 dark:text-white block truncate">
+              <span className="text-sm font-bold text-zinc-900 dark:text-white block truncate">
                 {job.salary_range}
               </span>
             </div>
 
-            <div className="bg-slate-50 dark:bg-slate-800/60 p-4 rounded-xl border border-slate-200/80 dark:border-slate-700">
-              <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400 text-xs font-medium mb-1">
-                <Calendar className="w-4 h-4 text-orange-600 dark:text-orange-400" />
+            <div className="text-[15px] text-zinc-800 dark:text-zinc-200 leading-relaxed">
+              <div className="flex items-center gap-2 text-zinc-500 dark:text-zinc-400 text-xs font-medium mb-1">
+                <Calendar className="w-4 h-4 text-zinc-400" />
                 <span>Last Date to Apply</span>
               </div>
-              <span className="text-sm font-bold text-rose-700 dark:text-rose-400 block">
+              <span className="text-sm font-bold text-red-700 dark:text-red-400 block">
                 {job.last_date}
               </span>
             </div>
 
-            <div className="bg-slate-50 dark:bg-slate-800/60 p-4 rounded-xl border border-slate-200/80 dark:border-slate-700">
-              <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400 text-xs font-medium mb-1">
-                <MapPin className="w-4 h-4 text-purple-600 dark:text-purple-400" />
+            <div className="text-[15px] text-zinc-800 dark:text-zinc-200 leading-relaxed">
+              <div className="flex items-center gap-2 text-zinc-500 dark:text-zinc-400 text-xs font-medium mb-1">
+                <MapPin className="w-4 h-4 text-zinc-400" />
                 <span>Job Location</span>
               </div>
-              <span className="text-sm font-bold text-slate-900 dark:text-white block truncate">
+              <span className="text-sm font-bold text-zinc-900 dark:text-white block truncate">
                 {job.all_india ? "All India Posting" : job.state}
               </span>
             </div>
@@ -206,36 +203,35 @@ async function JobDetailContent({ params }: JobPageProps) {
           {/* Main Info Section (2 cols) */}
           <div className="lg:col-span-2 space-y-8">
             {/* Eligibility & Education */}
-            <section className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-xs">
-              <div className="flex items-center gap-2.5 pb-4 border-b border-slate-100 dark:border-slate-800 mb-4">
-                <GraduationCap className="w-5 h-5 text-purple-600 dark:text-purple-400" />
-                <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+            <section className="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-800 p-6">
+              <div className="pb-4 border-b border-zinc-100 dark:border-zinc-800 mb-4">
+                <h2 className="text-lg font-semibold tracking-tight text-zinc-900 dark:text-white">
                   Eligibility & Educational Qualification
                 </h2>
               </div>
 
-              <div className="space-y-4 text-sm text-slate-700 dark:text-slate-300">
+              <div className="space-y-4 text-sm text-zinc-700 dark:text-zinc-300">
                 <div className="flex flex-wrap gap-2 mb-2">
                   {job.qualification_category.map((q, idx) => (
                     <span
                       key={idx}
-                      className="bg-purple-100 dark:bg-purple-500/20 text-purple-800 dark:text-purple-300 text-xs font-bold px-3 py-1 rounded-md"
+                      className="bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 text-xs font-medium px-2.5 py-1 rounded-md"
                     >
                       {q} Required
                     </span>
                   ))}
                 </div>
 
-                <div className="bg-purple-50/60 dark:bg-purple-950/30 p-4 rounded-xl border border-purple-100 dark:border-purple-500/20 text-slate-800 dark:text-slate-200 leading-relaxed font-medium">
+                <div className="text-[15px] text-zinc-800 dark:text-zinc-200 leading-relaxed">
                   {job.qualification_details}
                 </div>
 
                 <div className="pt-2">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+                  <h3 className="text-sm font-medium text-zinc-500 dark:text-zinc-400 mb-1">
                     Age Limit & Relaxations
                   </h3>
-                  <p className="text-slate-800 dark:text-slate-200 font-semibold">{job.age_limit}</p>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                  <p className="text-zinc-800 dark:text-zinc-200 font-semibold">{job.age_limit}</p>
+                  <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
                     *SC/ST candidates get up to 5 years relaxation; OBC gets 3 years; PwD gets 10 years as per Government of India rules.
                   </p>
                 </div>
@@ -243,55 +239,53 @@ async function JobDetailContent({ params }: JobPageProps) {
             </section>
 
             {/* Selection Process */}
-            <section className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-xs">
-              <div className="flex items-center gap-2.5 pb-4 border-b border-slate-100 dark:border-slate-800 mb-4">
-                <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-                <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+            <section className="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-800 p-6">
+              <div className="pb-4 border-b border-zinc-100 dark:border-zinc-800 mb-4">
+                <h2 className="text-lg font-semibold tracking-tight text-zinc-900 dark:text-white">
                   Selection Process & Stages
                 </h2>
               </div>
 
-              <div className="bg-slate-50 dark:bg-slate-800/60 p-4 rounded-xl border border-slate-200/80 dark:border-slate-700 text-sm text-slate-800 dark:text-slate-200 whitespace-pre-line leading-relaxed font-medium">
+              <div className="text-[15px] text-zinc-800 dark:text-zinc-200 leading-relaxed">
                 {job.selection_process}
               </div>
             </section>
 
             {/* How to Apply Step by Step */}
-            <section className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-xs">
-              <div className="flex items-center gap-2.5 pb-4 border-b border-slate-100 dark:border-slate-800 mb-4">
-                <FileText className="w-5 h-5 text-orange-600 dark:text-orange-400" />
-                <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+            <section className="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-800 p-6">
+              <div className="pb-4 border-b border-zinc-100 dark:border-zinc-800 mb-4">
+                <h2 className="text-lg font-semibold tracking-tight text-zinc-900 dark:text-white">
                   Step-by-Step Application Guide
                 </h2>
               </div>
 
-              <div className="bg-orange-50/50 dark:bg-orange-950/20 p-4 rounded-xl border border-orange-100 dark:border-orange-500/20 text-sm text-slate-800 dark:text-slate-200 whitespace-pre-line leading-relaxed font-medium">
+              <div className="text-[15px] text-zinc-800 dark:text-zinc-200 leading-relaxed">
                 {job.how_to_apply}
               </div>
             </section>
 
             {/* Official Important Links Table */}
-            <section className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-xs">
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white mb-4">
+            <section className="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-800 p-6">
+              <h2 className="text-lg font-semibold tracking-tight text-zinc-900 dark:text-white mb-4">
                 Official Recruitment Links & Verification Data
               </h2>
 
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold uppercase text-[11px]">
+                <table className="w-full text-left text-sm">
+                  <thead className="text-zinc-500 dark:text-zinc-400 font-medium border-b border-zinc-200 dark:border-zinc-800">
                     <tr>
                       <th className="p-3 rounded-l-lg">Resource</th>
                       <th className="p-3">Source Authenticity</th>
                       <th className="p-3 rounded-r-lg text-right">Direct Link</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                  <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
                     <tr>
-                      <td className="p-3 font-semibold text-slate-900 dark:text-slate-100">
+                      <td className="p-3 font-semibold text-zinc-900 dark:text-zinc-100">
                         Official Notification PDF
                       </td>
                       <td className="p-3">
-                        <span className="text-emerald-700 dark:text-emerald-400 font-medium">
+                        <span className="text-zinc-600 dark:text-zinc-400">
                           Original Gazette Copy
                         </span>
                       </td>
@@ -307,17 +301,17 @@ async function JobDetailContent({ params }: JobPageProps) {
                             <FileDown className="w-3.5 h-3.5" />
                           </a>
                         ) : (
-                          <span className="text-slate-400">Available on Board Site</span>
+                          <span className="text-zinc-400">Available on Board Site</span>
                         )}
                       </td>
                     </tr>
 
                     <tr>
-                      <td className="p-3 font-semibold text-slate-900 dark:text-slate-100">
+                      <td className="p-3 font-semibold text-zinc-900 dark:text-zinc-100">
                         Online Application Portal
                       </td>
                       <td className="p-3">
-                        <span className="text-blue-700 dark:text-blue-400 font-medium">
+                        <span className="text-zinc-600 dark:text-zinc-400">
                           Direct Recruitment Board
                         </span>
                       </td>
@@ -333,17 +327,17 @@ async function JobDetailContent({ params }: JobPageProps) {
                             <ExternalLink className="w-3.5 h-3.5" />
                           </a>
                         ) : (
-                          <span className="text-slate-400">Refer Notice</span>
+                          <span className="text-zinc-400">Refer Notice</span>
                         )}
                       </td>
                     </tr>
 
                     <tr>
-                      <td className="p-3 font-semibold text-slate-900 dark:text-slate-100">
+                      <td className="p-3 font-semibold text-zinc-900 dark:text-zinc-100">
                         Official Organization Website
                       </td>
                       <td className="p-3">
-                        <span className="text-slate-600 dark:text-slate-400 font-mono text-[11px]">
+                        <span className="text-zinc-600 dark:text-zinc-400 font-mono text-[11px]">
                           {job.official_website}
                         </span>
                       </td>
@@ -352,7 +346,7 @@ async function JobDetailContent({ params }: JobPageProps) {
                           href={job.official_website}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white font-medium"
+                          className="inline-flex items-center gap-1 text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white font-medium"
                         >
                           <span>Visit Website</span>
                           <ExternalLink className="w-3.5 h-3.5" />
@@ -368,24 +362,23 @@ async function JobDetailContent({ params }: JobPageProps) {
           {/* Sidebar Info (1 col) */}
           <div className="space-y-6">
             {/* Important Dates */}
-            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs">
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider mb-4 flex items-center gap-2">
-                <Calendar className="w-4 h-4 text-orange-600 dark:text-orange-400" />
+            <div className="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-800 p-5">
+              <h3 className="text-base font-semibold tracking-tight text-zinc-900 dark:text-white mb-3">
                 Important Dates
               </h3>
 
               <div className="space-y-3 text-xs">
-                <div className="flex justify-between items-center py-2 border-b border-slate-100 dark:border-slate-800">
-                  <span className="text-slate-500 dark:text-slate-400 font-medium">Application Started</span>
-                  <span className="font-bold text-slate-900 dark:text-white">{job.start_date}</span>
+                <div className="flex justify-between items-center py-2 border-b border-zinc-100 dark:border-zinc-800">
+                  <span className="text-zinc-500 dark:text-zinc-400 font-medium">Application Started</span>
+                  <span className="font-bold text-zinc-900 dark:text-white">{job.start_date}</span>
                 </div>
-                <div className="flex justify-between items-center py-2 border-b border-slate-100 dark:border-slate-800">
-                  <span className="text-slate-500 dark:text-slate-400 font-medium">Last Date to Apply</span>
-                  <span className="font-extrabold text-rose-700 dark:text-rose-400 text-sm">{job.last_date}</span>
+                <div className="flex justify-between items-center py-2 border-b border-zinc-100 dark:border-zinc-800">
+                  <span className="text-zinc-500 dark:text-zinc-400 font-medium">Last Date to Apply</span>
+                  <span className="font-semibold text-red-700 dark:text-red-400 text-sm">{job.last_date}</span>
                 </div>
-                <div className="flex justify-between items-center py-2 border-b border-slate-100 dark:border-slate-800">
-                  <span className="text-slate-500 dark:text-slate-400 font-medium">Examination / Interview</span>
-                  <span className="font-semibold text-slate-800 dark:text-slate-200 text-right max-w-[160px]">
+                <div className="flex justify-between items-center py-2 border-b border-zinc-100 dark:border-zinc-800">
+                  <span className="text-zinc-500 dark:text-zinc-400 font-medium">Examination / Interview</span>
+                  <span className="font-semibold text-zinc-800 dark:text-zinc-200 text-right max-w-[160px]">
                     {job.exam_date}
                   </span>
                 </div>
@@ -393,39 +386,32 @@ async function JobDetailContent({ params }: JobPageProps) {
             </div>
 
             {/* Application Fees */}
-            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs">
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider mb-4 flex items-center gap-2">
-                <IndianRupee className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+            <div className="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-800 p-5">
+              <h3 className="text-base font-semibold tracking-tight text-zinc-900 dark:text-white mb-3">
                 Application Fee Structure
               </h3>
 
-              <div className="bg-emerald-50/60 dark:bg-emerald-950/30 p-3.5 rounded-xl border border-emerald-100 dark:border-emerald-500/20 text-xs font-semibold text-emerald-900 dark:text-emerald-300">
+              <div className="text-sm font-medium text-zinc-900 dark:text-zinc-100 leading-relaxed">
                 {job.application_fee}
               </div>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-2">
+              <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-2">
                 Pay fee online through UPI, Net Banking, Credit/Debit card or SBI Challan where applicable.
               </p>
             </div>
 
-            {/* Early Alert Widget */}
-            <div className="bg-gradient-to-br from-sky-900 to-slate-900 text-white rounded-2xl p-5 shadow-xs border border-sky-800/60">
-              <div className="flex items-center gap-2 mb-2">
-                <Send className="w-4 h-4 text-sky-400" />
-                <h4 className="font-bold text-xs uppercase tracking-wider text-sky-300">
-                  Instant Job Alerts
-                </h4>
-              </div>
-              <p className="text-xs text-slate-300 leading-relaxed">
-                Stay ahead of the competition. Receive instant vacancy notifications directly on Telegram before server traffic spikes.
+            <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 p-5">
+              <h3 className="text-base font-semibold tracking-tight text-zinc-900 dark:text-white">Get new vacancies on Telegram</h3>
+              <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                Follow the channel for new vacancy notifications.
               </p>
               <a
                 href="https://t.me/Governments_Jobs_Sarkari_Naukri"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-4 flex items-center justify-center gap-1.5 text-xs font-bold bg-sky-500 hover:bg-sky-400 text-white py-2.5 px-3 rounded-xl transition"
+                className="mt-4 flex items-center justify-center gap-1.5 h-9 text-sm font-medium rounded-md bg-zinc-900 text-white hover:bg-zinc-700 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200 transition-colors"
               >
-                <span>Join Official Alert Channel</span>
-                <ExternalLink className="w-3.5 h-3.5" />
+                <Send className="w-3.5 h-3.5" />
+                Join the channel
               </a>
             </div>
           </div>
@@ -437,7 +423,7 @@ async function JobDetailContent({ params }: JobPageProps) {
 
 export default function JobDetailPage({ params }: JobPageProps) {
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col font-sans transition-colors">
+    <div className="min-h-screen flex flex-col">
       <Navbar />
       <Suspense fallback={<JobDetailSkeleton />}>
         <JobDetailContent params={params} />
