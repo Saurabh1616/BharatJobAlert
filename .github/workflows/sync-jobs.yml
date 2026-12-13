@@ -1,0 +1,50 @@
+name: Sync BharatJobAlert Data
+
+on:
+  schedule:
+    # Run daily at 00:30 UTC (06:00 IST)
+    - cron: "30 0 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-jobs
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Sync Telegram & curated job postings
+        run: python backend/sync_portal.py
+
+      - name: Commit updated jobs.json
+        id: commit
+        run: |
+          if git diff --quiet -- src/data/jobs.json && [ -z "$(git ls-files --others --exclude-standard src/data/jobs.json)" ]; then
+            echo "No job updates detected."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git config user.name  "${{ github.repository_owner }}"
+          git config user.email "${{ github.repository_owner_id }}+${{ github.repository_owner }}@users.noreply.github.com"
+          git add src/data/jobs.json
+          git commit -m "chore(data): auto-sync jobs $(date -u +%Y-%m-%d)"
+          git push
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Trigger Vercel deploy hook (optional)
+        if: steps.commit.outputs.changed == 'true' && env.VERCEL_DEPLOY_HOOK != ''
+        env:
+          VERCEL_DEPLOY_HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: curl -fsS -X POST "$VERCEL_DEPLOY_HOOK" > /dev/null && echo "Deploy triggered."

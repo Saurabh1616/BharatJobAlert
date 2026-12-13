@@ -1,5 +1,9 @@
+import { Suspense } from "react";
+import { connection } from "next/server";
+import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import { getMergedJobs } from "@/lib/telegramLive";
 import { FileCheck2, ExternalLink, Building2 } from "lucide-react";
 
 export const metadata = {
@@ -7,7 +11,19 @@ export const metadata = {
   description: "Download verified government exam admit cards, hall tickets, and city intimation slips.",
 };
 
-const ADMIT_CARDS = [
+interface AdmitCardItem {
+  id: string;
+  title: string;
+  organization: string;
+  examDate: string;
+  status: "RELEASED" | "COMING_SOON";
+  directUrl: string;
+  zones: string;
+  isLive?: boolean;
+  detailHref?: string;
+}
+
+const ADMIT_CARDS: AdmitCardItem[] = [
   {
     id: "upsc-epfo-apfc-admit-card",
     title: "UPSC EPFO APFC 2026 Exam Date & Admit Card Notice (20 Dec 2026)",
@@ -64,6 +80,101 @@ const ADMIT_CARDS = [
   },
 ];
 
+function renderAdmitCards(items: AdmitCardItem[]) {
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      {items.map((card) => (
+        <div
+          key={card.id}
+          className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs hover:shadow-md transition flex flex-col justify-between"
+        >
+          <div>
+            <div className="flex items-center justify-between mb-3 gap-2">
+              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1 truncate">
+                <Building2 className="w-3.5 h-3.5 shrink-0" />
+                <span className="truncate">{card.organization}</span>
+              </span>
+              <span
+                className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
+                  card.status === "RELEASED"
+                    ? "bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30"
+                    : "bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30"
+                }`}
+              >
+                {card.isLive ? "Live Update" : card.status === "RELEASED" ? "Available Now" : "Announced Soon"}
+              </span>
+            </div>
+
+            <h3 className="font-bold text-slate-900 dark:text-white text-sm leading-snug line-clamp-2">
+              {card.detailHref ? (
+                <Link href={card.detailHref} className="hover:text-blue-600 dark:hover:text-blue-400 transition">
+                  {card.title}
+                </Link>
+              ) : (
+                card.title
+              )}
+            </h3>
+
+            <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-1.5 text-xs text-slate-600 dark:text-slate-400">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-slate-400 dark:text-slate-500">Exam Date:</span>
+                <strong className="text-slate-800 dark:text-slate-200 text-right">{card.examDate}</strong>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-slate-400 dark:text-slate-500">Coverage:</span>
+                <span className="text-slate-700 dark:text-slate-300 text-right">{card.zones}</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-5 pt-3 border-t border-slate-100 dark:border-slate-800">
+            <a
+              href={card.directUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center justify-center gap-1.5 w-full text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white py-2.5 rounded-xl transition"
+            >
+              <span>Download Hall Ticket</span>
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+async function LiveAdmitCardsGrid() {
+  await connection();
+  const jobs = await getMergedJobs();
+
+  const liveMatches: AdmitCardItem[] = jobs
+    .filter((job) => {
+      const hay = `${job.title} ${job.short_title} ${job.exam_date}`.toLowerCase();
+      return (
+        hay.includes("admit card") ||
+        hay.includes("hall ticket") ||
+        hay.includes("call letter") ||
+        hay.includes("city intimation")
+      );
+    })
+    .map((job) => ({
+      id: `live-${job.id}`,
+      title: job.title,
+      organization: job.organization,
+      examDate: job.exam_date && job.exam_date !== "To be announced" ? job.exam_date : job.last_date || "Refer Notification",
+      status: "RELEASED" as const,
+      directUrl: job.official_apply_url || job.official_notification_pdf || job.official_website,
+      zones: job.all_india ? "All India Candidates" : job.state,
+      isLive: true,
+      detailHref: `/jobs/${job.id}`,
+    }));
+
+  const seenTitles = new Set(liveMatches.map((m) => m.title.toLowerCase()));
+  const merged = [...liveMatches, ...ADMIT_CARDS.filter((c) => !seenTitles.has(c.title.toLowerCase()))];
+  return renderAdmitCards(merged);
+}
+
 export default function AdmitCardsPage() {
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col font-sans transition-colors">
@@ -85,59 +196,9 @@ export default function AdmitCardsPage() {
       </div>
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full flex-1">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {ADMIT_CARDS.map((card) => (
-            <div
-              key={card.id}
-              className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs hover:shadow-md transition flex flex-col justify-between"
-            >
-              <div>
-                <div className="flex items-center justify-between mb-3 gap-2">
-                  <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1 truncate">
-                    <Building2 className="w-3.5 h-3.5 shrink-0" />
-                    <span className="truncate">{card.organization}</span>
-                  </span>
-                  <span
-                    className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
-                      card.status === "RELEASED"
-                        ? "bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30"
-                        : "bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30"
-                    }`}
-                  >
-                    {card.status === "RELEASED" ? "Available Now" : "Announced Soon"}
-                  </span>
-                </div>
-
-                <h3 className="font-bold text-slate-900 dark:text-white text-sm leading-snug line-clamp-2">
-                  {card.title}
-                </h3>
-
-                <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-1.5 text-xs text-slate-600 dark:text-slate-400">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-slate-400 dark:text-slate-500">Exam Date:</span>
-                    <strong className="text-slate-800 dark:text-slate-200 text-right">{card.examDate}</strong>
-                  </div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-slate-400 dark:text-slate-500">Coverage:</span>
-                    <span className="text-slate-700 dark:text-slate-300 text-right">{card.zones}</span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="mt-5 pt-3 border-t border-slate-100 dark:border-slate-800">
-                <a
-                  href={card.directUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-center gap-1.5 w-full text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white py-2.5 rounded-xl transition"
-                >
-                  <span>Download Hall Ticket</span>
-                  <ExternalLink className="w-3.5 h-3.5" />
-                </a>
-              </div>
-            </div>
-          ))}
-        </div>
+        <Suspense fallback={renderAdmitCards(ADMIT_CARDS)}>
+          <LiveAdmitCardsGrid />
+        </Suspense>
       </main>
 
       <Footer />
