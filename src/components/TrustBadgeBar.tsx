@@ -40,25 +40,25 @@ export default function TrustBadgeBar() {
               The Bharat Job Alert Quality Guarantee
             </h3>
           </div>
-          <span className="text-xs text-slate-500 dark:text-slate-400">
+          <span className="hidden sm:block text-xs text-slate-500 dark:text-slate-400 text-center md:text-right">
             Unlike legacy aggregators, we verify eligibility, vacancy numbers, and fee tables from official PDFs.
           </span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           {highlights.map((item, idx) => (
             <div
               key={idx}
-              className="bg-white dark:bg-slate-900 rounded-xl p-4 border border-slate-200 dark:border-slate-800 shadow-2xs hover:shadow-sm transition-shadow flex items-start gap-3.5"
+              className="bg-white dark:bg-slate-900 rounded-xl p-3 sm:p-4 border border-slate-200 dark:border-slate-800 shadow-2xs hover:shadow-sm transition-shadow flex flex-col sm:flex-row items-start gap-2.5 sm:gap-3.5"
             >
-              <div className={`p-2.5 rounded-lg border shrink-0 ${item.color}`}>
+              <div className={`p-2 sm:p-2.5 rounded-lg border shrink-0 ${item.color}`}>
                 <item.icon className="w-5 h-5" />
               </div>
               <div>
                 <h4 className="text-sm font-semibold text-slate-900 dark:text-slate-100 leading-snug">
                   {item.title}
                 </h4>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
+                <p className="hidden sm:block text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
                   {item.desc}
                 </p>
               </div>

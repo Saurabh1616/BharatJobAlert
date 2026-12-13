@@ -167,13 +167,13 @@ export default function JobCard({ job }: JobCardProps) {
           </div>
 
           {/* Salary / Pay */}
-          <div className="flex items-center gap-1.5 text-slate-700 dark:text-slate-300">
+          <div className="flex items-center gap-1.5 text-slate-700 dark:text-slate-300 min-w-0">
             <div className="w-6 h-6 rounded-md bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
               <IndianRupee className="w-3.5 h-3.5" />
             </div>
-            <div className="truncate">
+            <div className="min-w-0">
               <span className="text-[10px] text-slate-400 dark:text-slate-500 block leading-tight">Pay Scale / Stipend</span>
-              <span className="font-medium text-slate-800 dark:text-slate-200 truncate block">{job.salary_range}</span>
+              <span className="font-medium text-slate-800 dark:text-slate-200 line-clamp-2 leading-snug" title={job.salary_range}>{job.salary_range}</span>
             </div>
           </div>
 
@@ -200,15 +200,15 @@ export default function JobCard({ job }: JobCardProps) {
       {/* Card Footer: Deadline & Action Buttons */}
       <div className="bg-slate-50/70 dark:bg-slate-800/60 p-4 border-t border-slate-100 dark:border-slate-800 flex flex-col gap-3">
         {/* Dates and Location */}
-        <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-          <div className="flex items-center gap-1 text-slate-600 dark:text-slate-300 font-medium">
-            <Calendar className="w-3.5 h-3.5 text-orange-600 dark:text-orange-400" />
+        <div className="flex items-start justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
+          <div className="flex items-start gap-1 text-slate-600 dark:text-slate-300 font-medium">
+            <Calendar className="w-3.5 h-3.5 mt-px shrink-0 text-orange-600 dark:text-orange-400" />
             <span>
               Last Date: <strong className="text-slate-900 dark:text-white">{job.last_date}</strong>
             </span>
           </div>
 
-          <div className="flex items-center gap-1 text-slate-500 dark:text-slate-400">
+          <div className="flex items-center gap-1 shrink-0 whitespace-nowrap text-slate-500 dark:text-slate-400">
             <MapPin className="w-3.5 h-3.5" />
             <span>{job.all_india ? "All India" : job.state}</span>
           </div>
