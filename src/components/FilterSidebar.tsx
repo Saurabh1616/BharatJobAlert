@@ -1,6 +1,7 @@
 "use client";
 
-import { Filter, RotateCcw, MapPin, Building, GraduationCap, Clock } from "lucide-react";
+import { useState } from "react";
+import { Filter, RotateCcw, MapPin, Building, GraduationCap, Clock, ChevronDown } from "lucide-react";
 
 interface FilterSidebarProps {
   selectedCategory: string;
@@ -67,6 +68,9 @@ export default function FilterSidebar({
     { label: "Closing Soon", value: "CLOSING_SOON" },
   ];
 
+  // Collapsed by default on mobile so job listings are visible without scrolling past every filter
+  const [mobileOpen, setMobileOpen] = useState(false);
+
   const hasActiveFilters =
     selectedCategory !== "All" ||
     selectedQualification !== "All" ||
@@ -74,16 +78,22 @@ export default function FilterSidebar({
     selectedStatus !== "All";
 
   return (
-    <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs transition-colors">
+    <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 lg:p-5 shadow-xs transition-colors">
       {/* Header */}
-      <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
-        <div className="flex items-center gap-2">
+      <div className={`flex items-center justify-between lg:pb-4 lg:border-b border-slate-100 dark:border-slate-800 ${mobileOpen ? "pb-4 border-b" : ""}`}>
+        <button
+          type="button"
+          onClick={() => setMobileOpen((o) => !o)}
+          aria-expanded={mobileOpen}
+          className="flex items-center gap-2 cursor-pointer lg:cursor-default"
+        >
           <Filter className="w-4 h-4 text-orange-600 dark:text-orange-400" />
           <h3 className="font-bold text-slate-900 dark:text-white text-sm">Refine Jobs</h3>
           <span className="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs px-2 py-0.5 rounded-full font-semibold">
             {totalFilteredCount}
           </span>
-        </div>
+          <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform lg:hidden ${mobileOpen ? "rotate-180" : ""}`} />
+        </button>
 
         {hasActiveFilters && (
           <button
@@ -96,7 +106,7 @@ export default function FilterSidebar({
         )}
       </div>
 
-      <div className="space-y-6 pt-5">
+      <div className={`space-y-6 pt-5 ${mobileOpen ? "block" : "hidden"} lg:block`}>
         {/* Category Filter */}
         <div>
           <label className="flex items-center gap-1.5 text-xs font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider mb-2.5">

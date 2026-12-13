@@ -150,49 +150,49 @@ export default function HeroBanner({
 
         {/* Key Statistics Bar */}
         <div className="mt-8 pt-6 border-t border-slate-200/80 dark:border-slate-800 grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto text-left">
-          <div className="bg-white/80 dark:bg-slate-900/90 p-3 rounded-xl border border-slate-200/70 dark:border-slate-800 flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-orange-100 dark:bg-orange-500/20 text-orange-700 dark:text-orange-400 flex items-center justify-center font-bold shrink-0">
+          <div className="bg-white/80 dark:bg-slate-900/90 p-3 rounded-xl border border-slate-200/70 dark:border-slate-800 flex items-center gap-3 min-w-0">
+            <div className="hidden sm:flex w-10 h-10 rounded-lg bg-orange-100 dark:bg-orange-500/20 text-orange-700 dark:text-orange-400 items-center justify-center font-bold shrink-0">
               <TrendingUp className="w-5 h-5" />
             </div>
-            <div>
-              <span className="text-xs text-slate-500 dark:text-slate-400 block">Total Active Vacancies</span>
-              <span className="text-lg font-extrabold text-slate-900 dark:text-white">
+            <div className="min-w-0">
+              <span className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 block leading-tight">Total Active Vacancies</span>
+              <span className="block text-sm sm:text-base lg:text-lg leading-tight font-extrabold text-slate-900 dark:text-white">
                 {stats.totalVacancies.toLocaleString()}+
               </span>
             </div>
           </div>
 
-          <div className="bg-white/80 dark:bg-slate-900/90 p-3 rounded-xl border border-slate-200/70 dark:border-slate-800 flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 flex items-center justify-center font-bold shrink-0">
+          <div className="bg-white/80 dark:bg-slate-900/90 p-3 rounded-xl border border-slate-200/70 dark:border-slate-800 flex items-center gap-3 min-w-0">
+            <div className="hidden sm:flex w-10 h-10 rounded-lg bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 items-center justify-center font-bold shrink-0">
               <ShieldCheck className="w-5 h-5" />
             </div>
-            <div>
-              <span className="text-xs text-slate-500 dark:text-slate-400 block">Officially Verified</span>
-              <span className="text-lg font-extrabold text-emerald-700 dark:text-emerald-400">
+            <div className="min-w-0">
+              <span className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 block leading-tight">Officially Verified</span>
+              <span className="block text-sm sm:text-base lg:text-lg leading-tight font-extrabold text-emerald-700 dark:text-emerald-400">
                 {stats.verifiedCount} Active
               </span>
             </div>
           </div>
 
-          <div className="bg-white/80 dark:bg-slate-900/90 p-3 rounded-xl border border-slate-200/70 dark:border-slate-800 flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-blue-100 dark:bg-blue-500/20 text-blue-700 dark:text-blue-400 flex items-center justify-center font-bold shrink-0">
+          <div className="bg-white/80 dark:bg-slate-900/90 p-3 rounded-xl border border-slate-200/70 dark:border-slate-800 flex items-center gap-3 min-w-0">
+            <div className="hidden sm:flex w-10 h-10 rounded-lg bg-blue-100 dark:bg-blue-500/20 text-blue-700 dark:text-blue-400 items-center justify-center font-bold shrink-0">
               <Building2 className="w-5 h-5" />
             </div>
-            <div>
-              <span className="text-xs text-slate-500 dark:text-slate-400 block">Boards & Ministries</span>
-              <span className="text-lg font-extrabold text-slate-900 dark:text-white">
+            <div className="min-w-0">
+              <span className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 block leading-tight">Boards & Ministries</span>
+              <span className="block text-sm sm:text-base lg:text-lg leading-tight font-extrabold text-slate-900 dark:text-white">
                 All 28 States & Centre
               </span>
             </div>
           </div>
 
-          <div className="bg-white/80 dark:bg-slate-900/90 p-3 rounded-xl border border-slate-200/70 dark:border-slate-800 flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-purple-100 dark:bg-purple-500/20 text-purple-700 dark:text-purple-400 flex items-center justify-center font-bold shrink-0">
+          <div className="bg-white/80 dark:bg-slate-900/90 p-3 rounded-xl border border-slate-200/70 dark:border-slate-800 flex items-center gap-3 min-w-0">
+            <div className="hidden sm:flex w-10 h-10 rounded-lg bg-purple-100 dark:bg-purple-500/20 text-purple-700 dark:text-purple-400 items-center justify-center font-bold shrink-0">
               <Sparkles className="w-5 h-5" />
             </div>
-            <div>
-              <span className="text-xs text-slate-500 dark:text-slate-400 block">Direct Apply Links</span>
-              <span className="text-lg font-extrabold text-slate-900 dark:text-white">
+            <div className="min-w-0">
+              <span className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 block leading-tight">Direct Apply Links</span>
+              <span className="block text-sm sm:text-base lg:text-lg leading-tight font-extrabold text-slate-900 dark:text-white">
                 100% Official (.gov.in)
               </span>
             </div>
