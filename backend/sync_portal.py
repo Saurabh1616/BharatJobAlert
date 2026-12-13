@@ -5,8 +5,10 @@ deduplicates by advertisement/slug, updates verification status,
 and writes directly to src/data/jobs.json and SQLite database.
 """
 
+import html as html_lib
 import json
 import os
+import re
 import sys
 import sqlite3
 from datetime import datetime
@@ -24,6 +26,25 @@ DB_FILE = os.path.join(BASE_DIR, "bharat_jobs.db")
 # Import default curated jobs
 from seed_database_jobs import CURATED_JOBS
 
+
+def _clean_text(val: str) -> str:
+    return html_lib.unescape(val) if isinstance(val, str) else val
+
+
+def _clean_job(job: dict) -> dict:
+    cleaned = dict(job)
+    for field in ("title", "short_title", "organization", "qualification_details", "salary_range", "salary_details", "last_date"):
+        if cleaned.get(field):
+            cleaned[field] = _clean_text(cleaned[field])
+    if cleaned.get("title"):
+        cleaned["title"] = re.sub(r"\s*Recruitment 2026$", lambda m: "" if "2026" in cleaned["title"][: len(cleaned["title"]) - len(m.group(0))] else m.group(0), cleaned["title"], flags=re.IGNORECASE)
+    return cleaned
+
+
+def _norm_id(job_id: str) -> str:
+    return re.sub(r"-33$", "", job_id or "")
+
+
 def run_sync(fetch_live_telegram: bool = True):
     print("=" * 60)
     print("Starting Bharat Job Alert Data Synchronization...")
@@ -31,44 +52,65 @@ def run_sync(fetch_live_telegram: bool = True):
     print("=" * 60)
 
     jobs_by_id = {}
+    seen_post_ids = set()
 
-    # 1. Load curated verified jobs
+    # 1. Load curated verified jobs first
     for job in CURATED_JOBS:
-        jobs_by_id[job["id"]] = job
+        cjob = _clean_job(job)
+        jobs_by_id[_norm_id(cjob["id"])] = cjob
+        if cjob.get("telegram_post_id"):
+            seen_post_ids.add(str(cjob["telegram_post_id"]))
 
-    # 2. Check existing src/data/jobs.json if exists
-    if os.path.exists(SRC_DATA_FILE):
-        try:
-            with open(SRC_DATA_FILE, "r", encoding="utf-8") as f:
-                existing = json.load(f)
-                for item in existing:
-                    if item["id"] not in jobs_by_id:
-                        jobs_by_id[item["id"]] = item
-            print(f"[Sync] Loaded {len(existing)} existing jobs from {SRC_DATA_FILE}")
-        except Exception as e:
-            print(f"[Sync] Error reading existing jobs: {e}")
-
-    # 3. Scrape Telegram channel if enabled
+    # 2. Scrape Telegram channel if enabled (newest live posts take priority for fresh fields)
     if fetch_live_telegram:
         try:
             telegram_jobs = parse_channel_posts("Governments_Jobs_Sarkari_Naukri")
             new_count = 0
             for tj in telegram_jobs:
-                if tj["id"] not in jobs_by_id:
-                    jobs_by_id[tj["id"]] = tj
+                ctj = _clean_job(tj)
+                nid = _norm_id(ctj["id"])
+                pid = str(ctj.get("telegram_post_id") or "")
+                if nid not in jobs_by_id and (not pid or pid not in seen_post_ids):
+                    jobs_by_id[nid] = ctj
+                    if pid:
+                        seen_post_ids.add(pid)
                     new_count += 1
-                else:
-                    # Update fields if richer
-                    if tj.get("telegram_source"):
-                        jobs_by_id[tj["id"]]["telegram_source"] = tj["telegram_source"]
+                elif nid in jobs_by_id and ctj.get("telegram_source"):
+                    jobs_by_id[nid]["telegram_source"] = ctj["telegram_source"]
+                    if pid:
+                        jobs_by_id[nid]["telegram_post_id"] = pid
+                        seen_post_ids.add(pid)
             print(f"[Sync] Fetched {len(telegram_jobs)} from Telegram. {new_count} new postings added.")
         except Exception as e:
             print(f"[Sync] Failed to fetch live telegram: {e}")
 
+    # 3. Merge existing src/data/jobs.json entries without duplicating post IDs
+    if os.path.exists(SRC_DATA_FILE):
+        try:
+            with open(SRC_DATA_FILE, "r", encoding="utf-8") as f:
+                existing = json.load(f)
+                for item in existing:
+                    citem = _clean_job(item)
+                    nid = _norm_id(citem["id"])
+                    pid = str(citem.get("telegram_post_id") or "")
+                    if nid not in jobs_by_id and (not pid or pid not in seen_post_ids):
+                        citem["id"] = nid
+                        jobs_by_id[nid] = citem
+                        if pid:
+                            seen_post_ids.add(pid)
+            print(f"[Sync] Merged historical jobs from {SRC_DATA_FILE}")
+        except Exception as e:
+            print(f"[Sync] Error reading existing jobs: {e}")
+
     final_jobs = list(jobs_by_id.values())
 
-    # Sort jobs: OPEN first, then by vacancies and last date
-    final_jobs.sort(key=lambda j: (j.get("application_status") != "OPEN", -j.get("total_vacancies", 0)))
+    # Sort jobs: OPEN first, then newest Telegram post ID, then vacancy count
+    def _sort_key(j: dict):
+        pid = str(j.get("telegram_post_id") or "")
+        post_num = int(pid) if pid.isdigit() else 0
+        return (j.get("application_status") != "OPEN", -post_num, -int(j.get("total_vacancies") or 0))
+
+    final_jobs.sort(key=_sort_key)
 
     # Save to JSON
     os.makedirs(os.path.dirname(SRC_DATA_FILE), exist_ok=True)

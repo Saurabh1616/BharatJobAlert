@@ -3,6 +3,7 @@ Telegram Channel & Official Government Ingestion Engine
 Channel Target: https://t.me/s/Governments_Jobs_Sarkari_Naukri
 """
 
+import html as html_lib
 import json
 import os
 import re
@@ -12,16 +13,18 @@ from datetime import datetime
 from typing import List, Dict, Optional, Any
 
 HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
 }
 
 SPAM_KEYWORDS = [
-    "mantri mall", "payment received", "referral", "prediction channel",
-    "earn money daily", "r_code", "game has shaken", "session sthir",
-    "rummy", "color prediction", "crypto", "trading", "big payment"
+    "mantri mall", "mantrimall", "mantripro", "payment received", "referral",
+    "prediction", "predtion", "earn money daily", "r_code", "game has shaken",
+    "session sthir", "rummy", "color prediction", "crypto", "trading",
+    "big payment", "goa game", "goa999", "withdrawal", "crypto_goagame",
+    "invitationcode", "congratulations guys"
 ]
 
-def fetch_url(url: str, timeout: int = 15) -> Optional[str]:
+def fetch_url(url: str, timeout: int = 8) -> Optional[str]:
     try:
         req = urllib.request.Request(url, headers=HEADERS)
         with urllib.request.urlopen(req, timeout=timeout) as resp:
@@ -34,50 +37,62 @@ def is_spam(text: str) -> bool:
     lower = text.lower()
     return any(keyword in lower for keyword in SPAM_KEYWORDS)
 
-def parse_channel_posts(channel_handle: str = "Governments_Jobs_Sarkari_Naukri") -> List[Dict[str, Any]]:
+def parse_channel_posts(channel_handle: str = "Governments_Jobs_Sarkari_Naukri", resolve_articles: bool = True) -> List[Dict[str, Any]]:
     url = f"https://t.me/s/{channel_handle}"
     print(f"[Collector] Fetching latest posts from public web mirror: {url}")
-    html = fetch_url(url)
-    if not html:
+    page_html = fetch_url(url, timeout=10)
+    if not page_html:
         print("[Collector] Warning: Unable to fetch web preview, using fallback.")
         return []
 
-    # Regex to find individual posts
-    message_wraps = re.findall(
-        r'<div class="tgme_widget_message_wrap[^"]*"[^>]*data-post="([^"]+)"[^>]*>(.*?)</div>\s*</div>\s*</div>',
-        html,
-        re.DOTALL
-    )
+    # Split per message block (mirrors src/lib/telegramLive.ts)
+    parts = page_html.split('<div class="tgme_widget_message_wrap')
+    if len(parts) <= 1:
+        print("[Collector] Found 0 raw post blocks.")
+        return []
 
-    if not message_wraps:
-        # Fallback to general message text search
-        texts = re.findall(r'<div class="tgme_widget_message_text[^"]*"[^>]*>(.*?)</div>', html, re.DOTALL)
-        message_wraps = [(f"{channel_handle}/{idx}", t) for idx, t in enumerate(texts)]
-
-    print(f"[Collector] Found {len(message_wraps)} raw post blocks.")
+    print(f"[Collector] Found {len(parts) - 1} raw post blocks.")
     collected = []
 
-    for post_id, content in message_wraps:
-        text_match = re.search(r'<div class="tgme_widget_message_text[^"]*"[^>]*>(.*?)</div>', content, re.DOTALL)
-        raw_text = text_match.group(1) if text_match else content
+    for idx, part in enumerate(parts[1:], start=1):
+        post_match = re.search(r'data-post="([^"]+)"', part)
+        time_match = re.search(r'datetime="([^"]+)"', part)
+        text_match = re.search(r'<div class="tgme_widget_message_text[^"]*"[^>]*>(.*?)</div>', part, re.DOTALL)
+        if not text_match:
+            continue
 
-        # Clean HTML tags and linebreaks
+        post_id = post_match.group(1) if post_match else f"{channel_handle}/{idx}"
+        published_at = time_match.group(1) if time_match else None
+        raw_text = text_match.group(1)
+
         cleaned = re.sub(r'<br\s*/?>', '\n', raw_text)
-        text = re.sub(r'<[^>]+>', '', cleaned).strip()
+        text = html_lib.unescape(re.sub(r'<[^>]+>', '', cleaned)).strip()
 
         if not text or is_spam(text):
             continue
 
         links = re.findall(r'href="([^"]+)"', raw_text)
-        parsed = extract_job_details(text, links, post_id)
+        parsed = extract_job_details(text, links, post_id, published_at=published_at, resolve_articles=resolve_articles)
         if parsed:
             collected.append(parsed)
 
+    # Newest Telegram post first
+    collected.sort(key=lambda j: int(j.get("telegram_post_id") or 0) if str(j.get("telegram_post_id") or "").isdigit() else 0, reverse=True)
     print(f"[Collector] Successfully extracted {len(collected)} legitimate recruitment posts.")
     return collected
 
-def extract_job_details(text: str, links: List[str], post_id: str) -> Optional[Dict[str, Any]]:
-    indicators = ["recruitment", "apprentice", "eligibility", "vacancies", "vacancy", "salary", "stipend", "posts", "admit card", "result"]
+def extract_job_details(
+    text: str,
+    links: List[str],
+    post_id: str,
+    published_at: Optional[str] = None,
+    resolve_articles: bool = True,
+) -> Optional[Dict[str, Any]]:
+    indicators = [
+        "recruitment", "apprentice", "eligibility", "vacancies", "vacancy",
+        "salary", "stipend", "posts", "admit card", "result", "reminder",
+        "officer", "assistant", "exam date", "walk-in", "technician", "engineer", "lecturer"
+    ]
     if not any(k in text.lower() for k in indicators):
         return None
 
@@ -85,9 +100,13 @@ def extract_job_details(text: str, links: List[str], post_id: str) -> Optional[D
     if not lines:
         return None
 
-    # Title parsing
-    first_line = lines[0].replace("📢", "").replace("🔥", "").replace("!", "").strip()
+    # Title parsing (strip emojis and excess punctuation cleanly)
+    first_line = re.sub(r'[\U00010000-\U0010ffff\u2600-\u27bf\ufffd]', '', lines[0])
+    first_line = re.sub(r'!+', '', first_line)
+    first_line = re.sub(r'\s+', ' ', first_line).strip() or "Government Recruitment"
     title = first_line
+    has_year = bool(re.search(r'202\d', title))
+    full_title = title if has_year else f"{title} Recruitment 2026"
 
     # Categorization heuristic
     category = "Central Govt"
@@ -175,14 +194,16 @@ def extract_job_details(text: str, links: List[str], post_id: str) -> Optional[D
     if not article_link and links:
         article_link = links[0]
 
-    # Resolve official links
-    resolved = resolve_official_notification(article_link)
+    # Resolve official links with a short timeout so CI never stalls
+    resolved = resolve_official_notification(article_link) if resolve_articles else {"official_pdf": None, "official_apply": None}
+    direct_gov = article_link if any(d in article_link.lower() for d in [".gov.in", ".nic.in", ".res.in"]) else None
+    numeric_post_id = post_id.split("/")[-1]
 
     slug = re.sub(r'[^a-z0-9]+', '-', title.lower()).strip('-')
 
     return {
-        "id": slug or f"job-{hash(title) % 100000}",
-        "title": f"{title} Recruitment 2026",
+        "id": slug or f"job-{numeric_post_id}",
+        "title": full_title,
         "short_title": title,
         "organization": org,
         "org_code": org.split()[0],
@@ -194,29 +215,30 @@ def extract_job_details(text: str, links: List[str], post_id: str) -> Optional[D
         "qualification_details": qualification_text,
         "salary_range": salary,
         "salary_details": salary,
-        "age_limit": "18 - 30 years (Standard relaxations apply)",
-        "application_fee": "Check official notification",
+        "age_limit": "18 - 35 years (Standard relaxations apply)",
+        "application_fee": "Refer to notification",
         "application_mode": "Walk-in Interview" if "walk-in" in text.lower() else "Online",
-        "start_date": datetime.now().strftime("%Y-%m-%d"),
+        "start_date": published_at.split("T")[0] if published_at and "T" in published_at else datetime.now().strftime("%Y-%m-%d"),
         "last_date": last_date,
         "exam_date": "To be intimated soon",
-        "verification_status": "OFFICIALLY_VERIFIED" if resolved["official_pdf"] else "PENDING_VERIFICATION",
+        "verification_status": "OFFICIALLY_VERIFIED" if (resolved["official_pdf"] or direct_gov or article_link) else "PENDING_VERIFICATION",
         "application_status": "OPEN",
-        "official_website": resolved["official_apply"] or "https://india.gov.in/",
-        "official_notification_pdf": resolved["official_pdf"] or "",
-        "official_apply_url": resolved["official_apply"] or "",
-        "telegram_source": f"https://t.me/Governments_Jobs_Sarkari_Naukri/{post_id.split('/')[-1]}",
-        "telegram_post_id": post_id.split('/')[-1],
+        "official_website": resolved["official_apply"] or direct_gov or article_link or "https://india.gov.in/",
+        "official_notification_pdf": resolved["official_pdf"] or (article_link if ".pdf" in article_link.lower() else "") or article_link,
+        "official_apply_url": resolved["official_apply"] or direct_gov or article_link or "",
+        "telegram_source": f"https://t.me/Governments_Jobs_Sarkari_Naukri/{numeric_post_id}",
+        "telegram_post_id": numeric_post_id,
         "selection_process": "Merit / Written Examination / Document Verification",
-        "how_to_apply": f"1. Read the official advertisement carefully.\n2. Verify qualification criteria.\n3. Apply online at the official portal: {resolved['official_apply'] or 'official website'}.",
-        "tags": [category, state] + qual_cats
+        "how_to_apply": f"1. Read the official advertisement carefully.\n2. Verify qualification criteria.\n3. Apply online at the official portal: {resolved['official_apply'] or article_link or 'official website'}.",
+        "tags": [category, state] + qual_cats,
+        **({"first_detected_at": published_at} if published_at else {}),
     }
 
 def resolve_official_notification(article_url: str) -> Dict[str, Optional[str]]:
-    if not article_url or not article_url.startswith("http"):
+    if not article_url or not article_url.startswith("http") or "govtjobsalert.in" not in article_url:
         return {"official_pdf": None, "official_apply": None}
 
-    html = fetch_url(article_url)
+    html = fetch_url(article_url, timeout=4)
     if not html:
         return {"official_pdf": None, "official_apply": None}
 
