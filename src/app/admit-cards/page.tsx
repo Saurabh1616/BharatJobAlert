@@ -4,7 +4,7 @@ import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { getMergedJobs } from "@/lib/telegramLive";
-import { FileCheck2, ExternalLink, Building2 } from "lucide-react";
+import { ExternalLink, Building2 } from "lucide-react";
 
 export const metadata = {
   title: "Admit Cards & Hall Tickets — Bharat Job Alert",
@@ -86,11 +86,11 @@ function renderAdmitCards(items: AdmitCardItem[]) {
       {items.map((card) => (
         <div
           key={card.id}
-          className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs hover:shadow-md transition flex flex-col justify-between"
+          className="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-800 p-5 hover:border-zinc-400 dark:hover:border-zinc-600 transition-colors flex flex-col justify-between"
         >
           <div>
             <div className="flex items-center justify-between mb-3 gap-2">
-              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1 truncate">
+              <span className="text-xs font-semibold text-zinc-500 dark:text-zinc-400 flex items-center gap-1 truncate">
                 <Building2 className="w-3.5 h-3.5 shrink-0" />
                 <span className="truncate">{card.organization}</span>
               </span>
@@ -105,9 +105,9 @@ function renderAdmitCards(items: AdmitCardItem[]) {
               </span>
             </div>
 
-            <h3 className="font-bold text-slate-900 dark:text-white text-sm leading-snug line-clamp-2">
+            <h3 className="font-bold text-zinc-900 dark:text-white text-sm leading-snug line-clamp-2">
               {card.detailHref ? (
-                <Link href={card.detailHref} className="hover:text-blue-600 dark:hover:text-blue-400 transition">
+                <Link href={card.detailHref} className="hover:underline underline-offset-2 transition">
                   {card.title}
                 </Link>
               ) : (
@@ -115,24 +115,24 @@ function renderAdmitCards(items: AdmitCardItem[]) {
               )}
             </h3>
 
-            <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-1.5 text-xs text-slate-600 dark:text-slate-400">
+            <div className="mt-4 pt-3 border-t border-zinc-100 dark:border-zinc-800 space-y-1.5 text-xs text-zinc-600 dark:text-zinc-400">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-slate-400 dark:text-slate-500">Exam Date:</span>
-                <strong className="text-slate-800 dark:text-slate-200 text-right">{card.examDate}</strong>
+                <span className="text-zinc-400 dark:text-zinc-500">Exam Date:</span>
+                <strong className="text-zinc-800 dark:text-zinc-200 text-right">{card.examDate}</strong>
               </div>
               <div className="flex items-center justify-between gap-2">
-                <span className="text-slate-400 dark:text-slate-500">Coverage:</span>
-                <span className="text-slate-700 dark:text-slate-300 text-right">{card.zones}</span>
+                <span className="text-zinc-400 dark:text-zinc-500">Coverage:</span>
+                <span className="text-zinc-700 dark:text-zinc-300 text-right">{card.zones}</span>
               </div>
             </div>
           </div>
 
-          <div className="mt-5 pt-3 border-t border-slate-100 dark:border-slate-800">
+          <div className="mt-5 pt-3 border-t border-zinc-100 dark:border-zinc-800">
             <a
               href={card.directUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center justify-center gap-1.5 w-full text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white py-2.5 rounded-xl transition"
+              className="flex items-center justify-center gap-1.5 w-full text-sm font-medium border border-zinc-300 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 h-9 rounded-md transition-colors"
             >
               <span>Download Hall Ticket</span>
               <ExternalLink className="w-3.5 h-3.5" />
@@ -177,25 +177,21 @@ async function LiveAdmitCardsGrid() {
 
 export default function AdmitCardsPage() {
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col font-sans transition-colors">
+    <div className="min-h-screen flex flex-col">
       <Navbar />
 
-      <div className="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 py-10 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400 mb-2">
-            <FileCheck2 className="w-4 h-4" />
-            <span>Official Examination Passes</span>
-          </div>
-          <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+      <div className="border-b border-zinc-200 dark:border-zinc-800 pt-12 pb-8">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6">
+          <h1 className="text-3xl sm:text-4xl font-semibold text-zinc-900 dark:text-white tracking-tight text-balance">
             Government Exam Admit Cards & Hall Tickets
           </h1>
-          <p className="mt-2 text-sm text-slate-600 dark:text-slate-400 max-w-2xl">
+          <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400 max-w-2xl">
             Direct authenticated login links to download your official exam hall tickets, check exam center city slips, and view reporting timing.
           </p>
         </div>
       </div>
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full flex-1">
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-8 w-full flex-1">
         <Suspense fallback={renderAdmitCards(ADMIT_CARDS)}>
           <LiveAdmitCardsGrid />
         </Suspense>

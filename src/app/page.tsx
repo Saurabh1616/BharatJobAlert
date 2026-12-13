@@ -3,22 +3,12 @@
 import { useState, useMemo, useEffect, useCallback } from "react";
 import Navbar from "@/components/Navbar";
 import HeroBanner from "@/components/HeroBanner";
-import TrustBadgeBar from "@/components/TrustBadgeBar";
 import JobCard from "@/components/JobCard";
 import FilterSidebar from "@/components/FilterSidebar";
 import Footer from "@/components/Footer";
 import { getAllJobs, filterJobs } from "@/lib/jobs";
 import { JobPosting } from "@/types/job";
-import { 
-  Briefcase, 
-  Flame, 
-  Sparkles,
-  ArrowRight,
-  Search,
-  X,
-  RotateCcw,
-  ArrowUpDown
-} from "lucide-react";
+import { ArrowRight, Search, X, RotateCcw } from "lucide-react";
 import Link from "next/link";
 
 const AUTO_SYNC_INTERVAL_MS = 45000;
@@ -102,25 +92,11 @@ export default function Home() {
       }
     };
 
-    // 4. Listen for manual Navbar sync button
-    const handleManualSync = (e: Event) => {
-      const customEvent = e as CustomEvent;
-      if (customEvent.detail?.jobs && Array.isArray(customEvent.detail.jobs)) {
-        setAllJobs(customEvent.detail.jobs);
-        const now = new Date();
-        setLiveUpdateTime(now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
-      } else {
-        fetchLiveUpdates();
-      }
-    };
-
     document.addEventListener("visibilitychange", handleVisibilityOrFocus);
-    window.addEventListener("bharat-sync-complete", handleManualSync);
 
     return () => {
       clearInterval(intervalId);
       document.removeEventListener("visibilitychange", handleVisibilityOrFocus);
-      window.removeEventListener("bharat-sync-complete", handleManualSync);
     };
   }, [fetchLiveUpdates]);
 
@@ -205,11 +181,19 @@ export default function Home() {
       .slice(0, 4);
   }, [allJobs]);
 
+  const tabs = [
+    { id: "ALL", label: "All", count: allJobs.length },
+    { id: "CENTRAL", label: "Central", count: stats.centralCount },
+    { id: "RAILWAYS", label: "Railways", count: stats.railwayCount },
+    { id: "BANKING", label: "Banking", count: stats.bankCount },
+    { id: "DEFENCE", label: "Defence", count: stats.defenceCount },
+    { id: "STATE", label: "State PSC", count: allJobs.filter((j) => j.category === "State Govt / PSC").length },
+  ] as const;
+
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col font-sans transition-colors">
+    <div className="min-h-screen flex flex-col">
       <Navbar />
 
-      {/* Hero with Search and Highlights */}
       <HeroBanner
         onSearch={handleSearchChange}
         onSelectQualification={setSelectedQualification}
@@ -219,246 +203,168 @@ export default function Home() {
         stats={stats}
       />
 
-      {/* Trust & Verification Guarantee */}
-      <TrustBadgeBar />
-
-      {/* Main Portal Body */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 w-full flex-1">
-        {/* Urgent Deadlines Alert Ticker */}
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-10 w-full flex-1">
         {urgentJobs.length > 0 && (
-          <div
-            id="deadlines"
-            className="mb-10 bg-gradient-to-r from-rose-50 via-amber-50 to-orange-50 dark:from-rose-950/30 dark:via-amber-950/20 dark:to-orange-950/20 border border-rose-200/80 dark:border-rose-500/30 rounded-2xl p-5 shadow-xs"
-          >
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-              <div className="flex items-center gap-2">
-                <span className="p-1.5 rounded-lg bg-rose-600 text-white font-bold">
-                  <Flame className="w-4 h-4 animate-pulse" />
-                </span>
-                <div>
-                  <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                    Application Deadlines Approaching Soon
-                  </h3>
-                  <p className="text-xs text-slate-600 dark:text-slate-400">
-                    Apply before registrations close on official portals
-                  </p>
-                </div>
-              </div>
+          <section id="deadlines" className="mb-14 scroll-mt-20">
+            <div className="flex items-baseline justify-between gap-4 mb-4">
+              <h2 className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-white">Closing soon</h2>
               <button
-                onClick={() => handleTabClick("DEADLINES")}
-                className="text-xs font-semibold text-rose-700 dark:text-rose-400 hover:text-rose-800 dark:hover:text-rose-300 flex items-center gap-1 cursor-pointer"
+                onClick={() => {
+                  handleTabClick("DEADLINES");
+                  document.getElementById("all-jobs")?.scrollIntoView({ behavior: "smooth" });
+                }}
+                className="text-sm text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white inline-flex items-center gap-1 cursor-pointer"
               >
-                <span>View All Deadlines</span>
+                See all
                 <ArrowRight className="w-3.5 h-3.5" />
               </button>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-8">
               {urgentJobs.map((job) => (
-                <Link
-                  key={job.id}
-                  href={`/jobs/${job.id}`}
-                  className="bg-white dark:bg-slate-900 p-3.5 rounded-xl border border-rose-100 dark:border-rose-500/20 hover:border-rose-300 dark:hover:border-rose-500/50 transition-shadow shadow-2xs hover:shadow-xs group flex flex-col justify-between"
-                >
-                  <div>
-                    <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 mb-1">
-                      <span className="font-semibold text-rose-600 dark:text-rose-400">{job.org_code}</span>
-                      <span className="bg-rose-100 dark:bg-rose-500/20 text-rose-800 dark:text-rose-300 text-[10px] font-bold px-1.5 py-0.2 rounded">
-                        Closing Soon
-                      </span>
-                    </div>
-                    <h4 className="text-xs font-bold text-slate-900 dark:text-slate-100 group-hover:text-rose-600 dark:group-hover:text-rose-400 transition line-clamp-2">
+                <li key={job.id} className="border-t border-zinc-200 dark:border-zinc-800">
+                  <Link href={`/jobs/${job.id}`} className="group flex flex-col h-full gap-1 pt-3 pb-5">
+                    <span className="text-xs text-zinc-500 dark:text-zinc-400">{job.org_code}</span>
+                    <span className="text-sm font-medium leading-snug text-zinc-900 dark:text-zinc-100 group-hover:underline underline-offset-2 line-clamp-2">
                       {job.short_title}
-                    </h4>
-                  </div>
-                  <div className="mt-3 pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px]">
-                    <span className="text-slate-500 dark:text-slate-400 font-medium">Last Date:</span>
-                    <strong className="text-rose-700 dark:text-rose-400 font-bold">{job.last_date}</strong>
-                  </div>
-                </Link>
+                    </span>
+                    <span className="mt-auto pt-2 text-sm font-medium text-red-700 dark:text-red-400">{job.last_date}</span>
+                  </Link>
+                </li>
               ))}
-            </div>
-          </div>
+            </ol>
+          </section>
         )}
 
-        {/* Section Tabs: Central, Railways, Banking, Defence, State */}
-        <div
-          id="all-jobs"
-          className="flex items-center gap-2 overflow-x-auto pb-3 mb-6 scrollbar-none border-b border-slate-200 dark:border-slate-800"
-        >
-          {[
-            { id: "ALL", label: "All Active Jobs", count: allJobs.length },
-            { id: "CENTRAL", label: "Central Govt", count: stats.centralCount },
-            { id: "RAILWAYS", label: "Railways (RRB)", count: stats.railwayCount },
-            { id: "BANKING", label: "Banking (IBPS/SBI)", count: stats.bankCount },
-            { id: "DEFENCE", label: "Defence & Forces", count: stats.defenceCount },
-            {
-              id: "STATE",
-              label: "State PSCs",
-              count: allJobs.filter((j) => j.category === "State Govt / PSC").length,
-            },
-          ].map((tab) => {
-            const isActive = activeTab === tab.id;
-            return (
+        <section id="all-jobs" className="scroll-mt-20">
+          <div className="flex items-end justify-between gap-4 mb-4">
+            <h2 className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-white">
+              {activeTab === "DEADLINES" ? "All closing soon" : "Open vacancies"}
+            </h2>
+            <div className="flex items-center gap-3 text-sm text-zinc-500 dark:text-zinc-400">
+              <span className="hidden sm:inline" aria-live="polite">
+                {isLiveSyncing ? "Updating…" : liveUpdateTime ? `Updated ${liveUpdateTime}` : null}
+              </span>
               <button
-                key={tab.id}
-                onClick={() => handleTabClick(tab.id as any)}
-                className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition cursor-pointer ${
-                  isActive
-                    ? "bg-orange-600 text-white shadow-sm shadow-orange-500/20"
-                    : "bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800"
-                }`}
+                onClick={fetchLiveUpdates}
+                disabled={isLiveSyncing}
+                className="inline-flex items-center justify-center w-8 h-8 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-white cursor-pointer disabled:cursor-wait"
+                aria-label="Refresh vacancies"
               >
-                <span>{tab.label}</span>
-                <span
-                  className={`text-[10px] px-1.5 py-0.2 rounded-full ${
+                <RotateCcw className={`w-4 h-4 ${isLiveSyncing ? "animate-spin" : ""}`} />
+              </button>
+            </div>
+          </div>
+
+          <div role="tablist" aria-label="Sector" className="flex gap-1 overflow-x-auto scrollbar-none border-b border-zinc-200 dark:border-zinc-800 mb-6 -mx-4 px-4 sm:mx-0 sm:px-0">
+            {tabs.map((tab) => {
+              const isActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => handleTabClick(tab.id)}
+                  className={`relative px-3 pb-3 pt-1 text-sm whitespace-nowrap cursor-pointer transition-colors ${
                     isActive
-                      ? "bg-white/20 text-white"
-                      : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400"
+                      ? "text-zinc-900 dark:text-white font-medium after:absolute after:inset-x-3 after:-bottom-px after:h-0.5 after:bg-zinc-900 dark:after:bg-white"
+                      : "text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white"
                   }`}
                 >
-                  {tab.count}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Layout: Filter Sidebar + Unified Jobs Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-8 items-start">
-          {/* Filters Sidebar */}
-          <div className="lg:col-span-1 lg:sticky lg:top-24">
-            <FilterSidebar
-              selectedCategory={selectedCategory}
-              onSelectCategory={(c) => {
-                setSelectedCategory(c);
-                setActiveTab("ALL");
-              }}
-              selectedQualification={selectedQualification}
-              onSelectQualification={setSelectedQualification}
-              selectedState={selectedState}
-              onSelectState={setSelectedState}
-              selectedStatus={selectedStatus}
-              onSelectStatus={setSelectedStatus}
-              onReset={handleResetFilters}
-              totalFilteredCount={filteredJobs.length}
-            />
+                  {tab.label}
+                  <span className="ml-1.5 tabular-nums text-zinc-400 dark:text-zinc-500">{tab.count}</span>
+                </button>
+              );
+            })}
           </div>
 
-          {/* Unified Job Listings Grid */}
-          <div className="lg:col-span-3">
-            {/* Realtime In-Grid Search, Sort & Auto-Sync Status Bar */}
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 mb-4 bg-white dark:bg-slate-900 p-2.5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xs transition-colors">
-              <div className="relative flex-1 flex items-center">
-                <Search className="w-4 h-4 text-slate-400 absolute left-3 pointer-events-none" />
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => handleSearchChange(e.target.value)}
-                  placeholder="Filter jobs instantly by post, organization, or keyword..."
-                  className="w-full pl-9 pr-8 py-2 text-xs sm:text-sm text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none bg-slate-50/60 dark:bg-slate-800/80 rounded-xl border border-slate-200 dark:border-slate-700 focus:border-orange-500 transition"
-                />
-                {searchQuery && (
-                  <button
-                    onClick={() => setSearchQuery("")}
-                    className="absolute right-2.5 p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
-                    title="Clear search"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
-                )}
-              </div>
+          <div className="grid grid-cols-1 lg:grid-cols-[220px_1fr] gap-6 lg:gap-10 items-start">
+            <aside className="lg:sticky lg:top-20">
+              <FilterSidebar
+                selectedCategory={selectedCategory}
+                onSelectCategory={(c) => {
+                  setSelectedCategory(c);
+                  setActiveTab("ALL");
+                }}
+                selectedQualification={selectedQualification}
+                onSelectQualification={setSelectedQualification}
+                selectedState={selectedState}
+                onSelectState={setSelectedState}
+                selectedStatus={selectedStatus}
+                onSelectStatus={setSelectedStatus}
+                onReset={handleResetFilters}
+                totalFilteredCount={filteredJobs.length}
+              />
+            </aside>
 
-              {/* Sort & Auto-sync badge */}
-              <div className="flex items-center gap-2 shrink-0 justify-between sm:justify-end flex-wrap">
-                <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700">
-                  <ArrowUpDown className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
-                  <select
-                    value={sortBy}
-                    onChange={(e) => setSortBy(e.target.value as "latest" | "vacancies")}
-                    className="bg-transparent text-[11px] font-semibold text-slate-700 dark:text-slate-200 focus:outline-none cursor-pointer"
-                    aria-label="Sort jobs"
-                  >
-                    <option value="latest" className="dark:bg-slate-900">
-                      Latest Updates
-                    </option>
-                    <option value="vacancies" className="dark:bg-slate-900">
-                      Most Vacancies
-                    </option>
-                  </select>
+            <div className="min-w-0">
+              <div className="flex flex-col sm:flex-row gap-2 mb-5">
+                <div className="relative flex-1">
+                  <Search className="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => handleSearchChange(e.target.value)}
+                    aria-label="Filter jobs"
+                    placeholder="Filter by post, board or keyword"
+                    className="w-full h-9 pl-9 pr-8 text-sm rounded-md bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 focus:outline-none focus:border-zinc-900 dark:focus:border-zinc-400"
+                  />
+                  {searchQuery && (
+                    <button
+                      onClick={() => setSearchQuery("")}
+                      className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 cursor-pointer"
+                      aria-label="Clear filter"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  )}
                 </div>
-
-                {isLiveSyncing ? (
-                  <span className="text-[11px] text-orange-600 dark:text-orange-400 font-semibold flex items-center gap-1.5 px-3 py-1.5 bg-orange-50 dark:bg-orange-500/15 rounded-xl border border-orange-200 dark:border-orange-500/30 animate-pulse">
-                    <Sparkles className="w-3.5 h-3.5" />
-                    Syncing...
-                  </span>
-                ) : liveUpdateTime ? (
-                  <span className="text-[11px] text-emerald-700 dark:text-emerald-400 font-semibold flex items-center gap-1.5 px-3 py-1.5 bg-emerald-50 dark:bg-emerald-500/15 rounded-xl border border-emerald-200 dark:border-emerald-500/30">
-                    <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                    Auto-Synced ({liveUpdateTime})
-                  </span>
-                ) : null}
-
-                <button
-                  onClick={fetchLiveUpdates}
-                  disabled={isLiveSyncing}
-                  className="text-[11px] font-semibold text-slate-600 dark:text-slate-300 hover:text-orange-600 dark:hover:text-orange-400 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 p-2 rounded-xl transition cursor-pointer"
-                  title="Refresh latest vacancies now"
+                <select
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value as "latest" | "vacancies")}
+                  className="h-9 px-2.5 text-sm rounded-md bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 cursor-pointer"
+                  aria-label="Sort jobs"
                 >
-                  <RotateCcw className={`w-3.5 h-3.5 ${isLiveSyncing ? "animate-spin" : ""}`} />
-                </button>
+                  <option value="latest">Newest first</option>
+                  <option value="vacancies">Most posts</option>
+                </select>
               </div>
-            </div>
-
-            {/* Active Query Status */}
-            <div className="flex items-center justify-between mb-4 px-1">
-              <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">
-                Showing <strong className="text-slate-900 dark:text-white">{filteredJobs.length}</strong> verified vacancies
-                {searchQuery && (
-                  <span>
-                    {" "}
-                    for &ldquo;<strong className="text-orange-600 dark:text-orange-400">{searchQuery}</strong>&rdquo;
-                  </span>
-                )}
-              </span>
 
               {(selectedCategory !== "All" || selectedQualification !== "All" || searchQuery || selectedState !== "All" || selectedStatus !== "All") && (
-                <button
-                  onClick={handleResetFilters}
-                  className="text-xs text-orange-600 dark:text-orange-400 hover:text-orange-700 dark:hover:text-orange-300 font-semibold cursor-pointer"
-                >
-                  Clear all filters
-                </button>
+                <div className="flex items-center justify-between mb-4 text-sm text-zinc-500 dark:text-zinc-400">
+                  <span>
+                    {filteredJobs.length} {filteredJobs.length === 1 ? "match" : "matches"}
+                    {searchQuery && <> for &ldquo;<span className="text-zinc-900 dark:text-white">{searchQuery}</span>&rdquo;</>}
+                  </span>
+                  <button onClick={handleResetFilters} className="hover:text-zinc-900 dark:hover:text-white cursor-pointer underline underline-offset-2">
+                    Clear filters
+                  </button>
+                </div>
+              )}
+
+              {filteredJobs.length > 0 ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {filteredJobs.map((job) => (
+                    <JobCard key={job.id} job={job} />
+                  ))}
+                </div>
+              ) : (
+                <div className="rounded-xl border border-dashed border-zinc-300 dark:border-zinc-700 px-6 py-14 text-center">
+                  <h3 className="font-medium text-zinc-900 dark:text-white">No jobs match these filters</h3>
+                  <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1 mb-5">
+                    Try a broader search such as &quot;SSC&quot;, &quot;Railway&quot; or &quot;Graduate&quot;.
+                  </p>
+                  <button
+                    onClick={handleResetFilters}
+                    className="h-9 px-4 rounded-md text-sm font-medium bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 cursor-pointer"
+                  >
+                    Clear filters
+                  </button>
+                </div>
               )}
             </div>
-
-            {/* Unified Jobs Cards */}
-            {filteredJobs.length > 0 ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                {filteredJobs.map((job) => (
-                  <JobCard key={job.id} job={job} />
-                ))}
-              </div>
-            ) : (
-              <div className="bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-12 text-center">
-                <Briefcase className="w-12 h-12 text-slate-300 dark:text-slate-600 mx-auto mb-3" />
-                <h3 className="text-base font-bold text-slate-800 dark:text-slate-200">
-                  No recruitment notices match your criteria
-                </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto mt-1 mb-5">
-                  Try clearing some filters or searching with a different keyword like &quot;RRB&quot;, &quot;Graduate&quot;, or &quot;SSC&quot;.
-                </p>
-                <button
-                  onClick={handleResetFilters}
-                  className="bg-orange-600 text-white text-xs font-semibold px-4 py-2 rounded-lg cursor-pointer hover:bg-orange-700"
-                >
-                  Reset All Filters
-                </button>
-              </div>
-            )}
           </div>
-        </div>
+        </section>
       </main>
 
       <Footer />

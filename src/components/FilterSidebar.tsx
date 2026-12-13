@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Filter, RotateCcw, MapPin, Building, GraduationCap, Clock, ChevronDown } from "lucide-react";
+import { SlidersHorizontal, RotateCcw, ChevronDown } from "lucide-react";
 
 interface FilterSidebarProps {
   selectedCategory: string;
@@ -29,7 +29,7 @@ export default function FilterSidebar({
   totalFilteredCount,
 }: FilterSidebarProps) {
   const categories: { label: string; value: string }[] = [
-    { label: "All Categories", value: "All" },
+    { label: "All sectors", value: "All" },
     { label: "Central Govt", value: "Central Govt" },
     { label: "Railways (RRB)", value: "Railways" },
     { label: "Banking & Finance", value: "Banking" },
@@ -63,8 +63,8 @@ export default function FilterSidebar({
   ];
 
   const statuses: { label: string; value: string }[] = [
-    { label: "All Statuses", value: "All" },
-    { label: "Currently Open", value: "OPEN" },
+    { label: "Any", value: "All" },
+    { label: "Open now", value: "OPEN" },
     { label: "Closing Soon", value: "CLOSING_SOON" },
   ];
 
@@ -77,77 +77,69 @@ export default function FilterSidebar({
     selectedState !== "All" ||
     selectedStatus !== "All";
 
+  const heading = "text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-2";
+  const option = (active: boolean) =>
+    `w-full text-left px-2.5 py-1.5 rounded-md text-sm transition-colors cursor-pointer ${
+      active
+        ? "bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white font-medium"
+        : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white"
+    }`;
+
   return (
-    <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 lg:p-5 shadow-xs transition-colors">
-      {/* Header */}
-      <div className={`flex items-center justify-between lg:pb-4 lg:border-b border-slate-100 dark:border-slate-800 ${mobileOpen ? "pb-4 border-b" : ""}`}>
+    <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 lg:border-0 lg:bg-transparent lg:dark:bg-transparent">
+      <div className="flex items-center justify-between px-4 py-3 lg:p-0 lg:pb-3">
         <button
           type="button"
           onClick={() => setMobileOpen((o) => !o)}
           aria-expanded={mobileOpen}
-          className="flex items-center gap-2 cursor-pointer lg:cursor-default"
+          className="flex items-center gap-2 text-sm font-medium text-zinc-900 dark:text-white cursor-pointer lg:cursor-default"
         >
-          <Filter className="w-4 h-4 text-orange-600 dark:text-orange-400" />
-          <h3 className="font-bold text-slate-900 dark:text-white text-sm">Refine Jobs</h3>
-          <span className="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs px-2 py-0.5 rounded-full font-semibold">
-            {totalFilteredCount}
-          </span>
-          <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform lg:hidden ${mobileOpen ? "rotate-180" : ""}`} />
+          <SlidersHorizontal className="w-4 h-4 text-zinc-500" />
+          Filters
+          <span className="text-zinc-500 dark:text-zinc-400 font-normal tabular-nums">{totalFilteredCount} results</span>
+          <ChevronDown className={`w-4 h-4 text-zinc-400 transition-transform lg:hidden ${mobileOpen ? "rotate-180" : ""}`} />
         </button>
 
         {hasActiveFilters && (
           <button
             onClick={onReset}
-            className="flex items-center gap-1 text-xs text-orange-600 dark:text-orange-400 hover:text-orange-700 dark:hover:text-orange-300 font-medium cursor-pointer"
+            className="flex items-center gap-1 text-sm text-zinc-500 hover:text-zinc-900 dark:hover:text-white cursor-pointer"
           >
-            <RotateCcw className="w-3 h-3" />
+            <RotateCcw className="w-3.5 h-3.5" />
             Reset
           </button>
         )}
       </div>
 
-      <div className={`space-y-6 pt-5 ${mobileOpen ? "block" : "hidden"} lg:block`}>
-        {/* Category Filter */}
+      <div className={`${mobileOpen ? "block" : "hidden"} lg:block px-4 pb-4 lg:p-0 space-y-6`}>
         <div>
-          <label className="flex items-center gap-1.5 text-xs font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider mb-2.5">
-            <Building className="w-3.5 h-3.5 text-slate-400" />
-            Sector / Department
-          </label>
-          <div className="space-y-1">
+          <h4 className={heading}>Sector</h4>
+          <div className="space-y-0.5">
             {categories.map((cat) => (
               <button
                 key={cat.value}
                 onClick={() => onSelectCategory(cat.value)}
-                className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer flex items-center justify-between ${
-                  selectedCategory === cat.value
-                    ? "bg-orange-50 dark:bg-orange-500/15 text-orange-800 dark:text-orange-300 font-semibold border border-orange-200 dark:border-orange-500/30"
-                    : "text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800"
-                }`}
+                aria-pressed={selectedCategory === cat.value}
+                className={option(selectedCategory === cat.value)}
               >
-                <span>{cat.label}</span>
-                {selectedCategory === cat.value && (
-                  <span className="w-1.5 h-1.5 rounded-full bg-orange-600 dark:bg-orange-400" />
-                )}
+                {cat.label}
               </button>
             ))}
           </div>
         </div>
 
-        {/* Qualification Filter */}
-        <div className="pt-4 border-t border-slate-100 dark:border-slate-800">
-          <label className="flex items-center gap-1.5 text-xs font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider mb-2.5">
-            <GraduationCap className="w-3.5 h-3.5 text-slate-400" />
-            Education Criteria
-          </label>
+        <div>
+          <h4 className={heading}>Qualification</h4>
           <div className="flex flex-wrap gap-1.5">
             {qualifications.map((qual) => (
               <button
                 key={qual}
                 onClick={() => onSelectQualification(qual)}
-                className={`px-2.5 py-1 rounded-md text-xs font-medium transition cursor-pointer ${
+                aria-pressed={selectedQualification === qual}
+                className={`h-7 px-2.5 rounded-full text-[13px] border transition-colors cursor-pointer ${
                   selectedQualification === qual
-                    ? "bg-slate-900 dark:bg-orange-600 text-white font-semibold"
-                    : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
+                    ? "bg-zinc-900 border-zinc-900 text-white dark:bg-white dark:border-white dark:text-zinc-900"
+                    : "border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:border-zinc-500"
                 }`}
               >
                 {qual}
@@ -156,46 +148,33 @@ export default function FilterSidebar({
           </div>
         </div>
 
-        {/* State / Region */}
-        <div className="pt-4 border-t border-slate-100 dark:border-slate-800">
-          <label className="flex items-center gap-1.5 text-xs font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider mb-2.5">
-            <MapPin className="w-3.5 h-3.5 text-slate-400" />
-            State / Jurisdiction
-          </label>
+        <div>
+          <label htmlFor="state-filter" className={`block ${heading}`}>State</label>
           <select
+            id="state-filter"
             value={selectedState}
             onChange={(e) => onSelectState(e.target.value)}
-            className="w-full text-xs font-medium bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-slate-800 dark:text-slate-200 focus:outline-none focus:border-orange-500 cursor-pointer"
+            className="w-full h-9 text-sm bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 rounded-md px-2.5 text-zinc-900 dark:text-zinc-100 cursor-pointer"
           >
             {states.map((st) => (
               <option key={st} value={st}>
-                {st === "All" ? "All States & Territories" : st}
+                {st === "All" ? "All states" : st}
               </option>
             ))}
           </select>
         </div>
 
-        {/* Application Status */}
-        <div className="pt-4 border-t border-slate-100 dark:border-slate-800">
-          <label className="flex items-center gap-1.5 text-xs font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider mb-2.5">
-            <Clock className="w-3.5 h-3.5 text-slate-400" />
-            Application Window
-          </label>
-          <div className="space-y-1">
+        <div>
+          <h4 className={heading}>Application window</h4>
+          <div className="space-y-0.5">
             {statuses.map((st) => (
               <button
                 key={st.value}
                 onClick={() => onSelectStatus(st.value)}
-                className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer flex items-center justify-between ${
-                  selectedStatus === st.value
-                    ? "bg-emerald-50 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 font-semibold border border-emerald-200 dark:border-emerald-500/30"
-                    : "text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800"
-                }`}
+                aria-pressed={selectedStatus === st.value}
+                className={option(selectedStatus === st.value)}
               >
-                <span>{st.label}</span>
-                {selectedStatus === st.value && (
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400" />
-                )}
+                {st.label}
               </button>
             ))}
           </div>
