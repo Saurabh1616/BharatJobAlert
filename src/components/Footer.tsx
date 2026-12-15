@@ -1,5 +1,5 @@
 import { Logo } from "./Navbar";
-import { Send } from "lucide-react";
+import { Globe, Send } from "lucide-react";
 
 export default function Footer() {
   const centralBoards = [
@@ -60,11 +60,27 @@ export default function Footer() {
           {linkList("State commissions", stateBoards)}
         </div>
 
-        <div className="mt-12 pt-6 border-t border-zinc-200 dark:border-zinc-800 flex flex-col md:flex-row md:items-start justify-between gap-4 text-xs text-zinc-500">
-          <p className="max-w-2xl leading-relaxed">
-            Bharat Job Alert is an independent site and not a government body. Always confirm eligibility, fees and dates in the official advertisement before applying.
+        <p className="mt-12 max-w-2xl text-xs text-zinc-500 leading-relaxed">
+          Bharat Job Alert is an independent site and not a government body. Always confirm eligibility, fees and dates in the official advertisement before applying.
+        </p>
+
+        <div className="mt-6 pt-6 border-t border-zinc-200 dark:border-zinc-800 flex flex-col sm:flex-row justify-between gap-3 text-xs">
+          <p>
+            &copy; 2026 Bharat Job Alert. MIT licensed. Built by{" "}
+            <a href="https://saurabhcodes.vercel.app" target="_blank" rel="noopener noreferrer" className="text-zinc-900 dark:text-white hover:underline underline-offset-4">
+              Saurabh Rajpoot
+            </a>
+            .
           </p>
-          <p className="shrink-0">&copy; 2026 Bharat Job Alert</p>
+          <div className="flex items-center gap-6">
+            <a href="https://saurabh1616.github.io" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 hover:text-zinc-900 dark:hover:text-white transition-colors">
+              <Globe className="w-3.5 h-3.5" />
+              Portfolio
+            </a>
+            <a href="https://github.com/Saurabh1616" target="_blank" rel="noopener noreferrer" className="hover:text-zinc-900 dark:hover:text-white transition-colors">
+              GitHub
+            </a>
+          </div>
         </div>
       </div>
     </footer>
