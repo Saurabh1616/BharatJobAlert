@@ -44,7 +44,7 @@ export default function Footer() {
           <div className="space-y-4 max-w-xs">
             <Logo />
             <p className="leading-relaxed">
-              Vacancies are taken from official recruitment advertisements. We link to the original PDF and never invent post counts or pay.
+              Vacancies are compiled from official board portals and public recruitment notices. Always verify post counts, fees and dates on the issuing board&apos;s website.
             </p>
             <a
               href="https://t.me/Governments_Jobs_Sarkari_Naukri"

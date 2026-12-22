@@ -1,9 +1,16 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { getAllJobs } from "@/lib/jobs";
+import {
+  getAllJobs,
+  getEffectiveApplicationStatus,
+  hasDirectOfficialPdf,
+  hasOfficialPortal,
+  isPdfUrl,
+} from "@/lib/jobs";
 import { findJobById } from "@/lib/telegramLive";
 import {
   ShieldCheck,
@@ -45,6 +52,7 @@ function JobDetailSkeleton() {
 }
 
 async function JobDetailContent({ params }: JobPageProps) {
+  await connection();
   const { id } = await params;
   const job = await findJobById(id);
 
@@ -52,7 +60,11 @@ async function JobDetailContent({ params }: JobPageProps) {
     notFound();
   }
 
-  const isVerified = job.verification_status === "OFFICIALLY_VERIFIED";
+  const isVerified = hasOfficialPortal(job) || hasDirectOfficialPdf(job);
+  const hasOfficialPdf = hasDirectOfficialPdf(job);
+  const showPdfButton = isPdfUrl(job.official_notification_pdf);
+  const effectiveStatus = getEffectiveApplicationStatus(job, new Date());
+  const isClosed = effectiveStatus === "CLOSED";
 
   return (
     <>
@@ -85,13 +97,19 @@ async function JobDetailContent({ params }: JobPageProps) {
               <div className="flex items-center gap-2 flex-wrap">
                 {isVerified ? (
                   <span className="inline-flex items-center gap-1 bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 text-xs font-bold px-3 py-1 rounded-full">
-                    <ShieldCheck className="w-4 h-4 text-zinc-400" />
-                    Officially Verified
+                    <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                    Official Portal Linked
                   </span>
                 ) : (
                   <span className="inline-flex items-center gap-1 bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30 text-xs font-bold px-3 py-1 rounded-full">
                     <AlertCircle className="w-4 h-4 text-amber-600 dark:text-amber-400" />
-                    Verification In Progress
+                    Digest / Mirror Source
+                  </span>
+                )}
+
+                {isClosed && (
+                  <span className="bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 text-xs font-bold px-2.5 py-1 rounded-full">
+                    Closed
                   </span>
                 )}
 
@@ -128,7 +146,7 @@ async function JobDetailContent({ params }: JobPageProps) {
                   rel="noopener noreferrer"
                   className="flex items-center justify-center gap-2 text-sm font-bold bg-orange-600 hover:bg-orange-700 text-white h-11 px-4 rounded-md transition-colors"
                 >
-                  <span>Apply on Official Portal</span>
+                  <span>{hasOfficialPortal(job) ? "Apply on Official Portal" : "View Recruitment Notice"}</span>
                   <ExternalLink className="w-4 h-4" />
                 </a>
               ) : (
@@ -140,7 +158,7 @@ async function JobDetailContent({ params }: JobPageProps) {
                 </button>
               )}
 
-              {job.official_notification_pdf && (
+              {showPdfButton && (
                 <a
                   href={job.official_notification_pdf}
                   target="_blank"
@@ -148,7 +166,7 @@ async function JobDetailContent({ params }: JobPageProps) {
                   className="flex items-center justify-center gap-2 text-sm font-medium bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border border-zinc-300 dark:border-zinc-700 h-10 px-4 rounded-md transition-colors"
                 >
                   <FileDown className="w-4 h-4 text-rose-600 dark:text-rose-400" />
-                  <span>Official Notification PDF</span>
+                  <span>{hasOfficialPdf ? "Official Notification PDF" : "Notification PDF (Mirror)"}</span>
                 </a>
               )}
             </div>
@@ -179,9 +197,9 @@ async function JobDetailContent({ params }: JobPageProps) {
             <div className="text-[15px] text-zinc-800 dark:text-zinc-200 leading-relaxed">
               <div className="flex items-center gap-2 text-zinc-500 dark:text-zinc-400 text-xs font-medium mb-1">
                 <Calendar className="w-4 h-4 text-zinc-400" />
-                <span>Last Date to Apply</span>
+                <span>{isClosed ? "Application Closed" : "Last Date to Apply"}</span>
               </div>
-              <span className="text-sm font-bold text-red-700 dark:text-red-400 block">
+              <span className={`text-sm font-bold block ${isClosed ? "text-zinc-500 dark:text-zinc-400 line-through" : "text-red-700 dark:text-red-400"}`}>
                 {job.last_date}
               </span>
             </div>

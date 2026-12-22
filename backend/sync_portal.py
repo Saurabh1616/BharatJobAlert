@@ -11,7 +11,7 @@ import os
 import re
 import sys
 import sqlite3
-from datetime import datetime
+from datetime import date, datetime, timedelta, timezone
 
 # Import collector
 try:
@@ -31,6 +31,74 @@ def _clean_text(val: str) -> str:
     return html_lib.unescape(val) if isinstance(val, str) else val
 
 
+def _is_official_domain(url: str) -> bool:
+    if not url:
+        return False
+    low = url.lower()
+    return not ("govtjobsalert.in" in low or "t.me/" in low or low.rstrip("/") == "https://india.gov.in")
+
+
+def _is_pdf_url(url: str) -> bool:
+    if not url:
+        return False
+    low = url.lower().split("?")[0].split("#")[0]
+    return low.endswith(".pdf") or "files.govtjobsalert.in/" in url.lower()
+
+
+_MONTHS = {
+    "january": 1, "jan": 1, "february": 2, "feb": 2, "march": 3, "mar": 3,
+    "april": 4, "apr": 4, "may": 5, "june": 6, "jun": 6, "july": 7, "jul": 7,
+    "august": 8, "aug": 8, "september": 9, "sept": 9, "sep": 9,
+    "october": 10, "oct": 10, "november": 11, "nov": 11, "december": 12, "dec": 12,
+}
+
+
+def _parse_last_date(raw: str):
+    if not raw:
+        return None
+    found = []
+    for y, m, d in re.findall(r"\b(\d{4})-(\d{1,2})-(\d{1,2})\b", raw):
+        try:
+            found.append(date(int(y), int(m), int(d)))
+        except ValueError:
+            pass
+    for d, m, y in re.findall(r"\b(\d{1,2})[/-](\d{1,2})[/-](\d{4})\b", raw):
+        try:
+            found.append(date(int(y), int(m), int(d)))
+        except ValueError:
+            pass
+    for match in re.finditer(
+        r"\b(\d{1,2})(?:\s*(?:,|and|or|-|to)\s*\d{1,2})*\s+(january|jan|february|feb|march|mar|april|apr|may|june|jun|july|jul|august|aug|september|sept|sep|october|oct|november|nov|december|dec)\s+(\d{4})\b",
+        raw,
+        re.IGNORECASE,
+    ):
+        month = _MONTHS[match.group(2).lower()]
+        year = int(match.group(3))
+        for day_str in re.findall(r"\b\d{1,2}\b", match.group(0)):
+            day = int(day_str)
+            if 1 <= day <= 31:
+                try:
+                    found.append(date(year, month, day))
+                except ValueError:
+                    pass
+    return max(found) if found else None
+
+
+def _compute_status(last_date_str: str, fallback: str) -> str:
+    if fallback == "CLOSED":
+        return "CLOSED"
+    parsed = _parse_last_date(last_date_str)
+    if parsed is None:
+        return fallback or "OPEN"
+    today_ist = datetime.now(timezone(timedelta(hours=5, minutes=30))).date()
+    diff = (parsed - today_ist).days
+    if diff < 0:
+        return "CLOSED"
+    if diff <= 7:
+        return "CLOSING_SOON"
+    return "OPEN"
+
+
 def _clean_job(job: dict) -> dict:
     cleaned = dict(job)
     for field in ("title", "short_title", "organization", "qualification_details", "salary_range", "salary_details", "last_date"):
@@ -38,6 +106,17 @@ def _clean_job(job: dict) -> dict:
             cleaned[field] = _clean_text(cleaned[field])
     if cleaned.get("title"):
         cleaned["title"] = re.sub(r"\s*Recruitment 2026$", lambda m: "" if "2026" in cleaned["title"][: len(cleaned["title"]) - len(m.group(0))] else m.group(0), cleaned["title"], flags=re.IGNORECASE)
+    pdf = cleaned.get("official_notification_pdf") or ""
+    if pdf and not _is_pdf_url(pdf):
+        if not cleaned.get("official_apply_url"):
+            cleaned["official_apply_url"] = pdf
+        cleaned["official_notification_pdf"] = ""
+    apply_url = cleaned.get("official_apply_url") or ""
+    website = cleaned.get("official_website") or ""
+    pdf_after = cleaned.get("official_notification_pdf") or ""
+    has_official = _is_official_domain(apply_url) or _is_official_domain(website) or (_is_official_domain(pdf_after) and _is_pdf_url(pdf_after))
+    cleaned["verification_status"] = "OFFICIALLY_VERIFIED" if has_official else "PENDING_VERIFICATION"
+    cleaned["application_status"] = _compute_status(cleaned.get("last_date", ""), cleaned.get("application_status", "OPEN"))
     return cleaned
 
 
@@ -75,11 +154,16 @@ def run_sync(fetch_live_telegram: bool = True):
                     if pid:
                         seen_post_ids.add(pid)
                     new_count += 1
-                elif nid in jobs_by_id and ctj.get("telegram_source"):
-                    jobs_by_id[nid]["telegram_source"] = ctj["telegram_source"]
+                elif nid in jobs_by_id:
+                    if ctj.get("telegram_source"):
+                        jobs_by_id[nid]["telegram_source"] = ctj["telegram_source"]
                     if pid:
                         jobs_by_id[nid]["telegram_post_id"] = pid
                         seen_post_ids.add(pid)
+                    if ctj.get("total_vacancies", 0) > jobs_by_id[nid].get("total_vacancies", 0):
+                        jobs_by_id[nid]["total_vacancies"] = ctj["total_vacancies"]
+                    if ctj.get("official_notification_pdf") and not jobs_by_id[nid].get("official_notification_pdf"):
+                        jobs_by_id[nid]["official_notification_pdf"] = ctj["official_notification_pdf"]
             print(f"[Sync] Fetched {len(telegram_jobs)} from Telegram. {new_count} new postings added.")
         except Exception as e:
             print(f"[Sync] Failed to fetch live telegram: {e}")
@@ -104,11 +188,11 @@ def run_sync(fetch_live_telegram: bool = True):
 
     final_jobs = list(jobs_by_id.values())
 
-    # Sort jobs: OPEN first, then newest Telegram post ID, then vacancy count
+    # Sort jobs: Active (OPEN / CLOSING_SOON) first, then newest Telegram post ID, then vacancy count
     def _sort_key(j: dict):
         pid = str(j.get("telegram_post_id") or "")
         post_num = int(pid) if pid.isdigit() else 0
-        return (j.get("application_status") != "OPEN", -post_num, -int(j.get("total_vacancies") or 0))
+        return (j.get("application_status") == "CLOSED", -post_num, -int(j.get("total_vacancies") or 0))
 
     final_jobs.sort(key=_sort_key)
 

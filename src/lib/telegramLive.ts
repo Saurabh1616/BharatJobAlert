@@ -1,5 +1,6 @@
 import { JobPosting, JobCategory, QualificationLevel } from "@/types/job";
 import defaultJobs from "@/data/jobs.json";
+import { getEffectiveApplicationStatus, isDigestOrMirrorUrl, isPdfUrl } from "@/lib/jobs";
 
 const SPAM_KEYWORDS = [
   "mantri mall", "mantrimall", "mantripro", "payment received", "referral",
@@ -147,9 +148,9 @@ export async function fetchLiveTelegramJobs(
         .replace(/\s+/g, " ")
         .trim();
 
-      // Vacancies
+      // Vacancies (preserve comma-separated counts like 35,600)
       let vacancies = 0;
-      const vacMatch = /(?:Vacancies|Total Active Vacancies|Posts)\s*:\s*(\d+[\+]?)/i.exec(cleanText);
+      const vacMatch = /(?:Vacancies|Total Active Vacancies|Posts)\s*:\s*([\d,]+[\+]?)/i.exec(cleanText);
       if (vacMatch) {
         const digits = vacMatch[1].replace(/\D/g, "");
         vacancies = digits ? parseInt(digits, 10) : 0;
@@ -291,6 +292,8 @@ export async function fetchLiveTelegramJobs(
 
       const has2026 = /202\d/.test(firstLine);
       const cleanTitle = has2026 ? firstLine : `${firstLine} Recruitment 2026`;
+      const isDirectOfficial = Boolean(articleLink && !isDigestOrMirrorUrl(articleLink));
+      const directPdf = isPdfUrl(articleLink) ? articleLink : "";
 
       liveJobs.push({
         id: slug || `job-${numericPostId}`,
@@ -312,10 +315,10 @@ export async function fetchLiveTelegramJobs(
         start_date: publishedAt ? publishedAt.split("T")[0] : "2026-12-09",
         last_date: lastDate,
         exam_date: examDate,
-        verification_status: "OFFICIALLY_VERIFIED",
+        verification_status: isDirectOfficial ? "OFFICIALLY_VERIFIED" : "PENDING_VERIFICATION",
         application_status: "OPEN",
         official_website: articleLink || "https://india.gov.in/",
-        official_notification_pdf: articleLink,
+        official_notification_pdf: directPdf,
         official_apply_url: articleLink,
         telegram_source: `https://t.me/Governments_Jobs_Sarkari_Naukri/${numericPostId}`,
         telegram_post_id: numericPostId,
@@ -422,7 +425,11 @@ export async function getMergedJobs(): Promise<JobPosting[]> {
     }
   }
 
-  return merged;
+  const now = new Date();
+  return merged.map((job) => ({
+    ...job,
+    application_status: getEffectiveApplicationStatus(job, now),
+  }));
 }
 
 export async function findJobById(id: string): Promise<JobPosting | undefined> {
@@ -439,11 +446,18 @@ export async function findJobById(id: string): Promise<JobPosting | undefined> {
   // Enrich digest URL with real PDF and official portal URL on-demand
   if (target.official_apply_url && target.official_apply_url.includes("govtjobsalert.in")) {
     const resolved = await resolveArticleLinks(target.official_apply_url);
+    const officialPortal = resolved.official || target.official_apply_url;
+    const pdfUrl = resolved.pdf || target.official_notification_pdf;
+    const isVerified = Boolean(
+      (officialPortal && !isDigestOrMirrorUrl(officialPortal)) ||
+        (pdfUrl && isPdfUrl(pdfUrl) && !isDigestOrMirrorUrl(pdfUrl))
+    );
     return {
       ...target,
-      official_notification_pdf: resolved.pdf || target.official_notification_pdf,
-      official_apply_url: resolved.official || target.official_apply_url,
-      official_website: resolved.official || target.official_website,
+      verification_status: isVerified ? "OFFICIALLY_VERIFIED" : "PENDING_VERIFICATION",
+      official_notification_pdf: pdfUrl,
+      official_apply_url: officialPortal,
+      official_website: officialPortal || target.official_website,
     };
   }
 

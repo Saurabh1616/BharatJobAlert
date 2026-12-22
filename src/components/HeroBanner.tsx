@@ -58,10 +58,10 @@ export default function HeroBanner({
     <section className="border-b border-zinc-200 dark:border-zinc-800">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-12 pb-10 sm:pt-16 sm:pb-12">
         <h1 className="max-w-3xl text-[2rem] leading-[1.1] sm:text-5xl sm:leading-[1.05] font-semibold tracking-tight text-zinc-900 dark:text-white text-balance">
-          Government jobs across India, straight from the official notice.
+          Government jobs across India, with direct portal and notice links.
         </h1>
         <p className="mt-4 max-w-xl text-base sm:text-lg text-zinc-600 dark:text-zinc-400 leading-relaxed">
-          Every listing links to the original notification PDF and the board&apos;s own apply page. No reposts, no clickbait.
+          Every listing links to the issuing board&apos;s portal or notice summary, with notification PDFs attached where available.
         </p>
 
         <form onSubmit={handleSearchSubmit} className="mt-8 max-w-2xl" role="search">
@@ -131,7 +131,7 @@ export default function HeroBanner({
             <dd className="mt-0.5 text-2xl font-semibold tabular-nums text-zinc-900 dark:text-white">{stats.totalVacancies.toLocaleString("en-IN")}</dd>
           </div>
           <div>
-            <dt className="text-zinc-500 dark:text-zinc-400">Checked against the PDF</dt>
+            <dt className="text-zinc-500 dark:text-zinc-400">Official portal linked</dt>
             <dd className="mt-0.5 text-2xl font-semibold tabular-nums text-zinc-900 dark:text-white">{stats.verifiedCount}</dd>
           </div>
         </dl>

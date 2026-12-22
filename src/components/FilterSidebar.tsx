@@ -66,6 +66,7 @@ export default function FilterSidebar({
     { label: "Any", value: "All" },
     { label: "Open now", value: "OPEN" },
     { label: "Closing Soon", value: "CLOSING_SOON" },
+    { label: "Closed", value: "CLOSED" },
   ];
 
   // Collapsed by default on mobile so job listings are visible without scrolling past every filter

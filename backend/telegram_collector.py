@@ -153,9 +153,9 @@ def extract_job_details(
         category = "State Govt / PSC"
         state = "Uttar Pradesh"
 
-    # Vacancy count
+    # Vacancy count (preserve comma-separated counts like 35,600)
     vacancies = 0
-    v_match = re.search(r'(?:Vacancies|Total Active Vacancies|Posts)\s*:\s*(\d+[\+]?)', text, re.IGNORECASE)
+    v_match = re.search(r'(?:Vacancies|Total Active Vacancies|Posts)\s*:\s*([\d,]+[\+]?)', text, re.IGNORECASE)
     if v_match:
         digits = re.sub(r'\D', '', v_match.group(1))
         vacancies = int(digits) if digits else 0
@@ -196,7 +196,16 @@ def extract_job_details(
 
     # Resolve official links with a short timeout so CI never stalls
     resolved = resolve_official_notification(article_link) if resolve_articles else {"official_pdf": None, "official_apply": None}
-    direct_gov = article_link if any(d in article_link.lower() for d in [".gov.in", ".nic.in", ".res.in"]) else None
+    official_apply = resolved["official_apply"] or article_link or ""
+    official_pdf = resolved["official_pdf"] or (article_link if ".pdf" in article_link.lower() or "files.govtjobsalert.in/" in article_link.lower() else "")
+
+    def _is_official_domain(u: str) -> bool:
+        if not u:
+            return False
+        low = u.lower()
+        return not ("govtjobsalert.in" in low or "t.me/" in low or low.rstrip("/") == "https://india.gov.in")
+
+    is_verified = _is_official_domain(official_apply) or (_is_official_domain(official_pdf) and ".pdf" in official_pdf.lower())
     numeric_post_id = post_id.split("/")[-1]
 
     slug = re.sub(r'[^a-z0-9]+', '-', title.lower()).strip('-')
@@ -221,11 +230,11 @@ def extract_job_details(
         "start_date": published_at.split("T")[0] if published_at and "T" in published_at else datetime.now().strftime("%Y-%m-%d"),
         "last_date": last_date,
         "exam_date": "To be intimated soon",
-        "verification_status": "OFFICIALLY_VERIFIED" if (resolved["official_pdf"] or direct_gov or article_link) else "PENDING_VERIFICATION",
+        "verification_status": "OFFICIALLY_VERIFIED" if is_verified else "PENDING_VERIFICATION",
         "application_status": "OPEN",
-        "official_website": resolved["official_apply"] or direct_gov or article_link or "https://india.gov.in/",
-        "official_notification_pdf": resolved["official_pdf"] or (article_link if ".pdf" in article_link.lower() else "") or article_link,
-        "official_apply_url": resolved["official_apply"] or direct_gov or article_link or "",
+        "official_website": official_apply or "https://india.gov.in/",
+        "official_notification_pdf": official_pdf,
+        "official_apply_url": official_apply,
         "telegram_source": f"https://t.me/Governments_Jobs_Sarkari_Naukri/{numeric_post_id}",
         "telegram_post_id": numeric_post_id,
         "selection_process": "Merit / Written Examination / Document Verification",

@@ -3,13 +3,15 @@
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import { JobPosting } from "@/types/job";
+import { getEffectiveApplicationStatus, hasDirectOfficialPdf, hasOfficialPortal, isPdfUrl } from "@/lib/jobs";
 import { ShieldCheck, FileDown, ArrowRight, Bookmark, Share2, Check } from "lucide-react";
 
 interface JobCardProps {
   job: JobPosting;
+  referenceDate?: Date | null;
 }
 
-export default function JobCard({ job }: JobCardProps) {
+export default function JobCard({ job, referenceDate }: JobCardProps) {
   const [isSaved, setIsSaved] = useState(false);
   const [copied, setCopied] = useState(false);
 
@@ -61,10 +63,12 @@ export default function JobCard({ job }: JobCardProps) {
     }
   };
 
-  const isVerified = job.verification_status === "OFFICIALLY_VERIFIED";
-  const isClosingSoon =
-    job.application_status === "CLOSING_SOON" ||
-    (job.last_date && job.last_date.toLowerCase().includes("dec"));
+  const isVerified = hasOfficialPortal(job) || hasDirectOfficialPdf(job);
+  const hasOfficialPdf = hasDirectOfficialPdf(job);
+  const showPdfButton = isPdfUrl(job.official_notification_pdf);
+  const effectiveStatus = getEffectiveApplicationStatus(job, referenceDate);
+  const isClosingSoon = effectiveStatus === "CLOSING_SOON";
+  const isClosed = effectiveStatus === "CLOSED";
 
   return (
     <article className="flex flex-col rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:border-zinc-400 dark:hover:border-zinc-600 transition-colors">
@@ -73,9 +77,14 @@ export default function JobCard({ job }: JobCardProps) {
           <p className="flex items-center gap-1.5 text-[13px] text-zinc-500 dark:text-zinc-400 min-w-0">
             <span className="truncate">{job.organization}</span>
             {isVerified ? (
-              <ShieldCheck className="w-3.5 h-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" aria-label="Verified against official notification" />
+              <ShieldCheck className="w-3.5 h-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" aria-label="Official portal linked" />
             ) : (
-              <span className="shrink-0 text-amber-700 dark:text-amber-400">· Unverified</span>
+              <span className="shrink-0 text-amber-700 dark:text-amber-400">· Notice digest</span>
+            )}
+            {isClosed && (
+              <span className="shrink-0 text-[11px] font-medium px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400">
+                Closed
+              </span>
             )}
           </p>
           <div className="flex items-center -mr-1.5 -mt-1.5 shrink-0 text-zinc-400">
@@ -136,21 +145,30 @@ export default function JobCard({ job }: JobCardProps) {
 
       <div className="px-5 py-3.5 border-t border-zinc-100 dark:border-zinc-800 flex items-center justify-between gap-3">
         <div className="min-w-0 text-sm">
-          <span className="text-zinc-500 dark:text-zinc-400">Last date </span>
-          <span className={`font-medium ${isClosingSoon ? "text-red-700 dark:text-red-400" : "text-zinc-900 dark:text-zinc-100"}`}>
+          <span className="text-zinc-500 dark:text-zinc-400">{isClosed ? "Closed " : "Last date "}</span>
+          <span
+            className={`font-medium ${
+              isClosed
+                ? "text-zinc-500 dark:text-zinc-400 line-through"
+                : isClosingSoon
+                  ? "text-red-700 dark:text-red-400"
+                  : "text-zinc-900 dark:text-zinc-100"
+            }`}
+          >
             {job.last_date}
           </span>
         </div>
         <div className="flex items-center gap-1 shrink-0">
-          {job.official_notification_pdf && (
+          {showPdfButton && (
             <a
               href={job.official_notification_pdf}
               target="_blank"
               rel="noopener noreferrer"
+              title={hasOfficialPdf ? "Official board PDF" : "Mirrored notification PDF"}
               className="inline-flex items-center gap-1 h-8 px-2.5 rounded-md text-sm text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800"
             >
               <FileDown className="w-3.5 h-3.5" />
-              PDF
+              {hasOfficialPdf ? "Official PDF" : "Notice PDF"}
             </a>
           )}
           <Link

@@ -6,7 +6,14 @@ import HeroBanner from "@/components/HeroBanner";
 import JobCard from "@/components/JobCard";
 import FilterSidebar from "@/components/FilterSidebar";
 import Footer from "@/components/Footer";
-import { getAllJobs, filterJobs } from "@/lib/jobs";
+import {
+  getAllJobs,
+  filterJobs,
+  getDaysRemaining,
+  getEffectiveApplicationStatus,
+  hasDirectOfficialPdf,
+  hasOfficialPortal,
+} from "@/lib/jobs";
 import { JobPosting } from "@/types/job";
 import { ArrowRight, Search, X, RotateCcw } from "lucide-react";
 import Link from "next/link";
@@ -15,6 +22,7 @@ const AUTO_SYNC_INTERVAL_MS = 45000;
 
 export default function Home() {
   const [allJobs, setAllJobs] = useState<JobPosting[]>(() => getAllJobs());
+  const [referenceDate, setReferenceDate] = useState<Date | null>(null);
   const [isLiveSyncing, setIsLiveSyncing] = useState(false);
   const [liveUpdateTime, setLiveUpdateTime] = useState<string | null>(null);
 
@@ -29,17 +37,18 @@ export default function Home() {
     "ALL" | "CENTRAL" | "RAILWAYS" | "BANKING" | "DEFENCE" | "STATE" | "DEADLINES"
   >("ALL");
 
-  // Dynamic Statistics
+  // Dynamic Statistics (only open/active notifications)
   const stats = useMemo(() => {
-    const totalVacancies = allJobs.reduce((sum, j) => sum + (j.total_vacancies || 0), 0);
-    const verifiedCount = allJobs.filter((j) => j.verification_status === "OFFICIALLY_VERIFIED").length;
-    const centralCount = allJobs.filter((j) => j.category === "Central Govt").length;
-    const railwayCount = allJobs.filter((j) => j.category === "Railways").length;
-    const bankCount = allJobs.filter((j) => j.category === "Banking").length;
-    const defenceCount = allJobs.filter((j) => j.category === "Defence").length;
+    const openJobs = allJobs.filter((j) => getEffectiveApplicationStatus(j, referenceDate) !== "CLOSED");
+    const totalVacancies = openJobs.reduce((sum, j) => sum + (j.total_vacancies || 0), 0);
+    const verifiedCount = openJobs.filter((j) => hasOfficialPortal(j) || hasDirectOfficialPdf(j)).length;
+    const centralCount = openJobs.filter((j) => j.category === "Central Govt").length;
+    const railwayCount = openJobs.filter((j) => j.category === "Railways").length;
+    const bankCount = openJobs.filter((j) => j.category === "Banking").length;
+    const defenceCount = openJobs.filter((j) => j.category === "Defence").length;
 
     return {
-      totalJobs: allJobs.length,
+      totalJobs: openJobs.length,
       totalVacancies,
       verifiedCount,
       centralCount,
@@ -47,7 +56,7 @@ export default function Home() {
       bankCount,
       defenceCount,
     };
-  }, [allJobs]);
+  }, [allJobs, referenceDate]);
 
   // Fetch real-time updates automatically with cache bypass
   const fetchLiveUpdates = useCallback(async () => {
@@ -75,6 +84,7 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
+    setReferenceDate(new Date());
     // 1. Sync immediately on mount
     fetchLiveUpdates();
 
@@ -145,21 +155,29 @@ export default function Home() {
   };
 
   const filteredJobs = useMemo(() => {
-    const filtered = filterJobs(allJobs, {
-      searchQuery,
-      category: selectedCategory,
-      qualification: selectedQualification,
-      state: selectedState,
-      status: selectedStatus,
-    });
+    const filtered = filterJobs(
+      allJobs,
+      {
+        searchQuery,
+        category: selectedCategory,
+        qualification: selectedQualification,
+        state: selectedState,
+        status: selectedStatus,
+      },
+      referenceDate
+    );
 
     if (sortBy === "vacancies") {
       return [...filtered].sort((a, b) => (b.total_vacancies || 0) - (a.total_vacancies || 0));
     }
 
-    // "latest" keeps newest auto-synced updates first (by post ID / timestamp)
-    return filtered;
-  }, [allJobs, searchQuery, selectedCategory, selectedQualification, selectedState, selectedStatus, sortBy]);
+    // Keep open & closing-soon listings ahead of closed listings when status is "All"
+    return [...filtered].sort((a, b) => {
+      const aClosed = getEffectiveApplicationStatus(a, referenceDate) === "CLOSED" ? 1 : 0;
+      const bClosed = getEffectiveApplicationStatus(b, referenceDate) === "CLOSED" ? 1 : 0;
+      return aClosed - bClosed;
+    });
+  }, [allJobs, searchQuery, selectedCategory, selectedQualification, selectedState, selectedStatus, sortBy, referenceDate]);
 
   const handleResetFilters = () => {
     setSearchQuery("");
@@ -170,24 +188,33 @@ export default function Home() {
     setActiveTab("ALL");
   };
 
-  // Urgent deadlines slice
+  // Urgent deadlines slice (strictly deadlines within the next 0-7 days)
   const urgentJobs = useMemo(() => {
     return allJobs
-      .filter(
-        (j) =>
-          j.last_date &&
-          (j.last_date.toLowerCase().includes("dec") || j.application_status === "CLOSING_SOON")
-      )
+      .filter((j) => getEffectiveApplicationStatus(j, referenceDate) === "CLOSING_SOON")
+      .sort((a, b) => {
+        const da = getDaysRemaining(a.last_date, referenceDate);
+        const db = getDaysRemaining(b.last_date, referenceDate);
+        if (da === null && db === null) return 0;
+        if (da === null) return 1;
+        if (db === null) return -1;
+        return da - db;
+      })
       .slice(0, 4);
-  }, [allJobs]);
+  }, [allJobs, referenceDate]);
+
+  const openJobsList = useMemo(
+    () => allJobs.filter((j) => getEffectiveApplicationStatus(j, referenceDate) !== "CLOSED"),
+    [allJobs, referenceDate]
+  );
 
   const tabs = [
-    { id: "ALL", label: "All", count: allJobs.length },
+    { id: "ALL", label: "All", count: openJobsList.length },
     { id: "CENTRAL", label: "Central", count: stats.centralCount },
     { id: "RAILWAYS", label: "Railways", count: stats.railwayCount },
     { id: "BANKING", label: "Banking", count: stats.bankCount },
     { id: "DEFENCE", label: "Defence", count: stats.defenceCount },
-    { id: "STATE", label: "State PSC", count: allJobs.filter((j) => j.category === "State Govt / PSC").length },
+    { id: "STATE", label: "State PSC", count: openJobsList.filter((j) => j.category === "State Govt / PSC").length },
   ] as const;
 
   return (
@@ -345,7 +372,7 @@ export default function Home() {
               {filteredJobs.length > 0 ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {filteredJobs.map((job) => (
-                    <JobCard key={job.id} job={job} />
+                    <JobCard key={job.id} job={job} referenceDate={referenceDate} />
                   ))}
                 </div>
               ) : (
