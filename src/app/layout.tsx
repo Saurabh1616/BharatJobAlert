@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Script from "next/script";
 import { Analytics } from "@vercel/analytics/next";
+import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -15,6 +16,10 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  alternates: { canonical: "./" },
+  openGraph: { siteName: "Bharat Job Alert", type: "website", locale: "en_IN", url: "./" },
+  twitter: { card: "summary_large_image" },
   title: "Bharat Job Alert — Verified Indian Government Jobs & Recruitment Portal",
   description:
     "Discover every verified government vacancy in India across UPSC, SSC, Railways, Banking, Defence, and State PSCs with official notification PDFs and direct apply links.",

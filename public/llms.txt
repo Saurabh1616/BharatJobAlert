@@ -1,0 +1,16 @@
+# Bharat Job Alert
+
+> Government job listings across India (UPSC, SSC, Railways, Banking, Defence, State PSCs), with links to the issuing board's portal or notice where available.
+
+## Pages
+
+- [Jobs](https://bharatjobalert.vercel.app/): current listings, with filters for category, state and qualification
+- [Results](https://bharatjobalert.vercel.app/results): results, answer keys and merit lists
+- [Admit cards](https://bharatjobalert.vercel.app/admit-cards): hall tickets and city slips
+- [Sitemap](https://bharatjobalert.vercel.app/sitemap.xml): one URL per listing
+
+## Notes
+
+- This is an independent site, not a government one. Confirm dates, fees and eligibility on the issuing board's own website before applying.
+- Listings are collected automatically and change often.
+- [Source code](https://github.com/Saurabh1616/BharatJobAlert)

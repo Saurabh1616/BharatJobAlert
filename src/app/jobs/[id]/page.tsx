@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
@@ -7,6 +8,7 @@ import Footer from "@/components/Footer";
 import {
   getAllJobs,
   getEffectiveApplicationStatus,
+  getJobById,
   hasDirectOfficialPdf,
   hasOfficialPortal,
   isPdfUrl,
@@ -33,6 +35,16 @@ interface JobPageProps {
 export async function generateStaticParams() {
   const jobs = getAllJobs();
   return jobs.map((j) => ({ id: j.id }));
+}
+
+export async function generateMetadata({ params }: JobPageProps): Promise<Metadata> {
+  // Saved listings only: live Telegram ones would need a network call before the page could start.
+  const job = getJobById((await params).id);
+  if (!job) return {};
+  return {
+    title: `${job.title} — Bharat Job Alert`,
+    description: `${job.organization}: ${job.title}. Last date: ${job.last_date}. Qualification: ${job.qualification_details}.`,
+  };
 }
 
 function JobDetailSkeleton() {
